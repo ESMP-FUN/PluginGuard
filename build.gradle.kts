@@ -1,93 +1,176 @@
+import org.gradle.api.attributes.java.TargetJvmVersion
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import proguard.gradle.ProGuardTask
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        // 7.9.1+ reads Java 25 class files (the Paper 26.x API).
+        classpath("com.guardsquare:proguard-gradle:7.10.0")
+        classpath("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.20")
+    }
+    configurations.classpath {
+        resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.20")
+    }
+}
+
 plugins {
     kotlin("jvm") version "2.4.20"
     id("com.gradleup.shadow") version "9.6.1"
-    // 3.x uses Paper's current downloads API; 2.3.1 used the retired v2 API.
     id("xyz.jpenilla.run-paper") version "3.1.0"
 }
 
 group = "io.github.darkstarworks"
+version = "1.5.0"
 
-// Three build targets from one source, selected with -Pmc=<line> (default 26):
-//   ./gradlew shadowJar -Pmc=21   ->  PluginGuard-1.4.0.jar         (1.21.x,       Java 21)
-//   ./gradlew shadowJar -Pmc=26   ->  PluginGuard-1.4.0-mc26.jar    (26.1 to 26.2, Java 25)
-//   ./gradlew shadowJar -Pmc=263  ->  PluginGuard-1.4.0-mc263.jar   (26.3,         Java 25)
-// 1.21.x servers run JDK21 and can't load Java 25 bytecode. The 26.3 jar declares
-// api-version 26.3, so an older server refuses it, and it follows its own update track.
-val pluginVersion = "1.4.0"
-val mcLine = (findProperty("mc") as String?) ?: "26"
+// ============================================================================
+// One jar for every supported Minecraft version (1.21 and newer, Paper,
+// Folia and Spigot):
+//   ./gradlew build     build/libs/PluginGuard-<version>.jar
+//
+// common holds the plugin and is held to the oldest API, so nothing newer
+// sneaks in. dialog holds the setup menu, which needs the 1.21.7 API; it is
+// only ever created by name, on servers that have the Dialog API.
+//
+// ./gradlew build -PcheckApi=26.3.build.249-stable compiles both against
+// another Paper API instead, to see whether a new Minecraft version breaks
+// anything. Such a jar is only for that check, never for release.
+// ============================================================================
+val paper121 = "1.21.1-R0.1-SNAPSHOT"
+val paper263 = "26.3.build.249-stable"
+// TODO(26.4): no Paper 26.4 API is published yet. Run the -PcheckApi build against it once it is.
+val checkApi = findProperty("checkApi") as String?
 
-data class McTarget(val paperApi: String, val suffix: String, val apiVersion: String, val java: Int, val runMc: String)
+val paperApi = mapOf(
+    ":common" to (checkApi ?: paper121),
+    ":dialog" to (checkApi ?: "1.21.7-R0.1-SNAPSHOT"),
+)
 
-val mcTarget = when (mcLine) {
-    "21" -> McTarget("1.21.11-R0.1-SNAPSHOT", "", "1.21", 21, "1.21.11")
-    "26" -> McTarget("26.2.build.129-stable", "-mc26", "1.21", 25, "26.2")
-    "263" -> McTarget("26.3.build.49-alpha", "-mc263", "26.3", 25, "26.3")
-    else -> throw GradleException("Unknown -Pmc=$mcLine. Use 21, 26 or 263.")
-}
-version = "$pluginVersion${mcTarget.suffix}"
-// PluginPulse only applies a track on 26.x servers, so the 1.21 jar's value is never read.
-val updateTrack = if (mcLine == "263") "mc263" else "mc26"
+val pluginPulse = "com.github.ESMP-FUN.PluginPulse:pluginpulse-core:v0.9.0"
+// The server ships Netty (4.1 on 1.21.x, 4.2 on 26.x); only API common to both is used.
+val netty = listOf("io.netty:netty-transport:4.1.101.Final", "io.netty:netty-common:4.1.101.Final")
 
-repositories {
-    mavenCentral()
-    maven("https://repo.papermc.io/repository/maven-public/") {
-        name = "papermc-repo"
+allprojects {
+    repositories {
+        mavenCentral()
+        maven("https://repo.papermc.io/repository/maven-public/") {
+            name = "papermc-repo"
+        }
+        // Each extra repository may only serve its own packages, so nothing else can be swapped in.
+        maven("https://jitpack.io") {
+            name = "jitpack"
+            content { includeGroup("com.github.ESMP-FUN.PluginPulse") }
+        }
     }
-    // Each extra repository may only serve its own packages, so nothing else can be swapped in.
-    maven("https://jitpack.io") {
-        name = "jitpack"
-        content { includeGroup("com.github.ESMP-FUN.PluginPulse") }
+
+    apply(plugin = "org.jetbrains.kotlin.jvm")
+
+    // JDK 25 compiles everything (Paper 26.x publishes Java 25 jars only, and Gradle 9
+    // enforces the attribute); the output stays Java 21 so 1.21 servers can load it.
+    configure<KotlinJvmProjectExtension> {
+        jvmToolchain(25)
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_21)
+            freeCompilerArgs.add("-Xjdk-release=21")
+        }
+    }
+    tasks.withType<JavaCompile>().configureEach { options.release.set(21) }
+    configurations.matching { it.isCanBeResolved }.configureEach {
+        attributes { attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25) }
+    }
+}
+
+subprojects {
+    dependencies {
+        "compileOnly"("io.papermc.paper:paper-api:${paperApi.getValue(path)}")
+        if (path != ":common") "compileOnly"(project(":common"))
+    }
+}
+
+project(":common") {
+    dependencies {
+        netty.forEach { "compileOnly"(it) }
+        "compileOnly"(pluginPulse)
     }
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:${mcTarget.paperApi}")
-    // Netty types for the brand spoofer's pipeline handler. compileOnly: the server ships Netty
-    // (4.1 on 1.21.x, 4.2 on 26.x) and only API common to both is used. Server internals are
-    // reached via reflection, so no paperweight/dev-bundle is needed.
-    compileOnly("io.netty:netty-transport:4.1.101.Final")
-    compileOnly("io.netty:netty-common:4.1.101.Final")
+    implementation(project(":common"))
+    implementation(project(":dialog"))
     implementation(kotlin("stdlib"))
-    // PluginPulse: update checks and checksum-verified downloads. Relocated below.
-    implementation("com.github.ESMP-FUN.PluginPulse:pluginpulse-core:v0.9.0")
+    // Update checks and checksum-verified downloads. Relocated in the jar.
+    implementation(pluginPulse)
+
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(kotlin("test"))
+    testImplementation("io.papermc.paper:paper-api:$paper121")
 }
 
-kotlin {
-    jvmToolchain(mcTarget.java)
+tasks.test { useJUnitPlatform() }
+
+val proguardLibraries: Configuration = configurations.create("proguardLibraries")
+
+dependencies {
+    proguardLibraries("io.papermc.paper:paper-api:$paper263")
+    netty.forEach { proguardLibraries(it) }
 }
 
-tasks {
-    runServer {
-        // Overridable so one jar can be smoke-tested across its line, e.g. -PrunMc=26.1.2.
-        minecraftVersion((findProperty("runMc") as String?) ?: mcTarget.runMc)
-        jvmArgs("-Xms256M", "-Xmx1G")
-    }
-    build {
-        dependsOn("shadowJar")
-    }
-    jar {
-        // The plain (non-shaded) jar has no runtime use - skip building it entirely.
-        enabled = false
-    }
-    processResources {
-        val props = mapOf("version" to version, "apiVersion" to mcTarget.apiVersion, "track" to updateTrack)
-        inputs.properties(props)
-        filteringCharset = "UTF-8"
-        filesMatching(listOf("plugin.yml", "pluginpulse.yml")) {
-            expand(props)
-        }
-    }
-    shadowJar {
-        archiveClassifier.set("")
-        // Relocate PluginPulse so it can't clash with another plugin's shaded copy.
-        relocate("io.github.darkstarworks.pluginpulse", "io.github.darkstarworks.pluginguard.pluginpulse")
-        // Drops the parts of the Kotlin library the plugin never calls. PluginPulse stays whole
-        // because it finds some of its own classes by name.
-        minimize {
-            exclude(dependency("com.github.ESMP-FUN.PluginPulse:.*:.*"))
-        }
-        exclude("META-INF/maven/**")
-        exclude("META-INF/versions/*/module-info.class")
-        exclude("module-info.class")
-    }
+tasks.processResources {
+    val props = mapOf("version" to version)
+    inputs.properties(props)
+    filteringCharset = "UTF-8"
+    filesMatching("plugin.yml") { expand(props) }
+}
+
+tasks.jar { enabled = false }
+
+// The full jar before shrinking; only an input for proguardJar.
+tasks.shadowJar {
+    archiveClassifier.set("full")
+    destinationDirectory.set(layout.buildDirectory.dir("shadow"))
+    from("SOURCE-AVAILABLE.txt")
+    // So it can't clash with another plugin's copy of PluginPulse.
+    relocate("io.github.darkstarworks.pluginpulse", "io.github.darkstarworks.pluginguard.pluginpulse")
+    exclude("META-INF/maven/**", "META-INF/versions/**", "module-info.class", "META-INF/*.kotlin_module")
+}
+
+val shippedJar = layout.buildDirectory.file("libs/${rootProject.name}-$version.jar")
+
+val proguardJar = tasks.register<ProGuardTask>("proguardJar") {
+    dependsOn(tasks.shadowJar)
+    injars(tasks.shadowJar.flatMap { it.archiveFile })
+    outjars(shippedJar)
+    configuration("proguard-rules.pro")
+
+    // JDK 21's modules: the oldest Java the jar runs on, and JDK 25 ships without jmods.
+    val jmods = javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) }
+        .map { it.metadata.installationPath.dir("jmods") }
+    listOf("java.base", "java.logging", "java.net.http", "java.desktop", "java.sql")
+        .forEach { m -> libraryjars(jmods.map { it.file("$m.jmod") }) }
+    libraryjars(proguardLibraries)
+}
+
+tasks.assemble { dependsOn(proguardJar) }
+
+runPaper {
+    disablePluginJarDetection()
+}
+
+tasks.runServer {
+    dependsOn(proguardJar)
+    // ./gradlew runServer -PrunMc=1.21.1 boots the same jar on another version.
+    val mc = (findProperty("runMc") as String?) ?: "26.3"
+    minecraftVersion(mc)
+    // 1.21 servers run on Java 21, 26.x on Java 25.
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(if (mc.startsWith("1.")) 21 else 25))
+    })
+    pluginJars(shippedJar)
+    // Runs in the shared test server for this version, see ../test-servers/README.md.
+    runDirectory.set(file("../test-servers/paper-$mc"))
+    jvmArgs("-DbundlerRepoDir=${file("../test-servers/shared").path}", "-Xms256M", "-Xmx1G")
 }

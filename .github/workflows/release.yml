@@ -23,18 +23,13 @@ jobs:
       # v5, not v6: v6 moves caching into a proprietary component under Gradle's Terms of Use.
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Build 1.21.x jar
-        run: ./gradlew build -Pmc=21
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
-
-      - name: Build 26.1-26.2 jar
-        run: ./gradlew build -Pmc=26
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }}
-
-      - name: Build 26.3 jar
-        run: ./gradlew build -Pmc=263
+      # One jar for every Minecraft version. JDK 25 compiles, JDK 21 is needed for ProGuard.
+      #
+      # Servers still on an old -mc26 or -mc263 jar look for versions with that ending.
+      # Once a release is out, mark the old -mc26 and -mc263 versions on Modrinth so they no
+      # longer end that way (or remove them), and those servers are offered this jar.
+      - name: Build the jar
+        run: ./gradlew build -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }}
 

@@ -1,7 +1,7 @@
 name: PluginGuard
 version: '${version}'
 main: io.github.darkstarworks.PluginGuard
-api-version: '${apiVersion}'
+api-version: '1.21'
 load: STARTUP
 prefix: PG »
 folia-supported: true
@@ -13,7 +13,7 @@ website: https://github.com/ESMP-FUN/PluginGuard
 commands:
   pluginguard:
     description: PluginGuard admin command
-    usage: /pluginguard <reload|status|update>
+    usage: /pluginguard <reload|status|setup|update>
     aliases: [pg]
     permission: pluginguard.reload
 
@@ -22,7 +22,12 @@ permissions:
     description: Users with this permission bypass plugin hiding and see the real plugin list
     default: op
   pluginguard.reload:
-    description: Reloads the PluginGuard configuration
+    description: Use /pluginguard to reload, see the status and check for updates
+    default: op
+    children:
+      pluginguard.setup: true
+  pluginguard.setup:
+    description: Use /pluginguard setup, the settings tour, and get its reminder on join (also needs pluginguard.reload)
     default: op
   pluginguard.alerts:
     description: Receive in-game notifications when a player trips the probe detector

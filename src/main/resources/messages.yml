@@ -47,6 +47,7 @@ help:
   - "&6PluginGuard"
   - "&e/pluginguard reload &7- load your changes to config.yml and messages.yml"
   - "&e/pluginguard status &7- see what is being hidden right now"
+  - "&e/pluginguard setup &7- a short tour of the main settings, in game"
   - "&e/pluginguard update &7- check for a new version and install it"
 
 # /pluginguard status. {on} and {off} below fill in the yes/no answers.
@@ -66,3 +67,94 @@ status:
 status-on: "On"
 status-off: "Off"
 status-real-brand: "the real one"
+
+# ----- The setup tour (/pluginguard setup) -----
+
+setup:
+  intro: |-
+    &6PluginGuard setup
+    &7A few questions about how PluginGuard hides your server. Each answer works straight away. Click a button, or Skip to keep what you have.
+  complete: |-
+    &aThat's everything.
+    &7Run /pluginguard setup again any time. Every other setting is in config.yml, with an explanation above each one.
+  reminder: "&6[PluginGuard] &7Want a quick tour of the main settings? Type &e/pluginguard setup&7."
+  reminder-resume: "&6[PluginGuard] &7You stopped the setup tour early. Type &e/pluginguard setup &7to go through it again."
+  paused: "&7Setup paused. Type &e/pluginguard setup continue &7to carry on where you were."
+  stopped: "&7Setup stopped. Type &e/pluginguard setup &7to start again."
+  usage: "&7Type &e/pluginguard setup &7to start the tour, or &e/pluginguard setup continue &7to carry on."
+  missing-option: "&cPick one of the buttons."
+  invalid-step: "&cThat question isn't in the tour. Type /pluginguard setup to start again."
+  players-only: "&cThe setup tour is clicked through in game. Join the server and type /pluginguard setup."
+  # The words on the buttons and next to "Currently:".
+  turn-on: "Turn on"
+  turn-off: "Turn off"
+  back: "Back"
+  skip: "Skip"
+  pause: "Pause"
+  stop: "Stop"
+  done: "Done"
+  currently: "Currently:"
+  title: "PluginGuard setup"
+  steps:
+    aggressive-mode:
+      title: "Hide every plugin command?"
+      desc: |-
+        Players can't see or use any plugin command unless they have its "<command>.use" permission, for example "home.use" for /home.
+        This also hides commands your players are meant to use, like /home or /spawn, until you give them those permissions. Ships off.
+    log-to-file:
+      title: "Keep a log of snooping attempts?"
+      desc: |-
+        Writes every time a player tries to find out your plugins to plugins/PluginGuard/probes.log, with the time, the player and what they typed.
+        Handy if you want proof later. Ships off.
+    hide-mode:
+      title: "What should /plugins answer?"
+      desc: |-
+        What players get when they type /plugins, /version, /help or /icanhasbukkit.
+        "Unknown command" is the most convincing: it is exactly what a made-up command gets.
+      options:
+        unknown-command: "Unknown command"
+        empty: "An empty list"
+        fake-list: "A fake list"
+        permission-denied: "No permission"
+    score-threshold:
+      title: "How quickly should staff be warned?"
+      desc: |-
+        Each snooping attempt adds points: /pl or /ver adds 2, /bukkit:plugins adds 3, a honeypot command adds 5.
+        Staff are warned once a player reaches this many points within a minute. With 5, typing /pl and then /ver is enough.
+      options:
+        "3": "Very quickly (3)"
+        "5": "Normal (5)"
+        "8": "Only clear cases (8)"
+    hide-server-brand:
+      title: "Hide your server software?"
+      desc: |-
+        Shows "vanilla" (or whatever you set in fake-server-brand) instead of Paper or Spigot, in the server list and on the F3 screen in game.
+        On Spigot only the server list can be changed.
+    hide-plugin-channels:
+      title: "Hide plugin channels?"
+      desc: |-
+        When a player joins, their game is told which channels plugins use to talk to client mods, like "worldedit:cui". Those names give your plugins away.
+        If a client mod stops working, add its channel to allowed-plugin-channels in config.yml. Needs Paper.
+    hide-tab-completion:
+      title: "Hide plugin commands from TAB?"
+      desc: |-
+        Takes the hidden commands out of the list players see when they press TAB, and stops TAB suggestions after them, like "/version " listing every plugin.
+    block-namespaced-commands:
+      title: "Block commands with a plugin name in front?"
+      desc: |-
+        Commands like /essentials:home answer "Unknown command". The part before the colon is the plugin's name, so these would give it away.
+        Players can still type /home.
+    block-common-plugin-commands:
+      title: "Block popular plugin commands?"
+      desc: |-
+        /essentials, /lp, /we, /co, /mv, /dynmap and the others in common-plugin-commands answer "Unknown command", as if those plugins weren't there.
+        Remove any your players are meant to use from that list in config.yml.
+    block-unknown-commands:
+      title: "Hide the \"no permission\" reply?"
+      desc: |-
+        A plugin's "You don't have permission" reply proves it is installed. With this on, players get "Unknown command" instead.
+    detection:
+      title: "Warn staff about snooping?"
+      desc: |-
+        Online staff with the pluginguard.alerts permission, and the console, get a message when a player clearly goes looking for your plugins.
+        Normal /help use never counts.

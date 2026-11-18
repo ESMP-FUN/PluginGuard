@@ -35,6 +35,14 @@ class Messages(private val plugin: PluginGuard) {
         }
     }
 
+    /** One text with its & colours applied, or null when messages.yml has no such key. */
+    fun colored(key: String): String? = yaml.getString(key)?.let { ChatColor.translateAlternateColorCodes('&', it) }
+
+    /** A line made of pieces, some of them clickable buttons. Text is already coloured. */
+    fun sendPieces(to: CommandSender, pieces: List<ChatPiece>) {
+        if (Platform.isPaper) PaperChat.sendPieces(to, pieces) else SpigotChat.sendPieces(to, pieces)
+    }
+
     fun word(on: Boolean): String = yaml.getString(if (on) "status-on" else "status-off")!!
 
     fun text(key: String): String = yaml.getString(key) ?: key

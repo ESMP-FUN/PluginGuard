@@ -1,5 +1,9 @@
 package io.github.darkstarworks
 
+import io.github.darkstarworks.setup.SetupCommand
+import io.github.darkstarworks.setup.SetupController
+import io.github.darkstarworks.setup.SetupReminderService
+import io.github.darkstarworks.setup.SetupState
 import org.bukkit.command.Command
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
@@ -51,8 +55,14 @@ class PluginGuard : JavaPlugin(), Listener {
     private val detector = ProbeDetector(this)
     private val packetSpoofer = PacketSpoofer(this)
     val messages = Messages(this)
+    private lateinit var setupCommand: SetupCommand
 
     fun currentSettings(): Settings = settings
+
+    /** Reads config.yml again; the setup tour calls this after each change. */
+    fun applySettings() {
+        settings = loadSettings()
+    }
 
     override fun onEnable() {
         saveDefaultConfig()
@@ -65,6 +75,15 @@ class PluginGuard : JavaPlugin(), Listener {
             logger.warning("This server is not Paper, so the server brand, plugin channels and query answer can't be hidden.")
         }
         packetSpoofer.enable()
+
+        val setupState = SetupState(dataFolder)
+        setupCommand = SetupCommand(this, SetupController(this, setupState))
+        server.pluginManager.registerEvents(SetupReminderService(this, setupState), this)
+        logger.info(
+            "Running on Minecraft ${server.bukkitVersion.substringBefore('-').substringBefore(".build")} (${ServerKind.name}). " +
+                if (setupCommand.dialogTour != null) "/pluginguard setup opens as a menu." else "/pluginguard setup runs in chat."
+        )
+
         io.github.darkstarworks.pluginpulse.PluginPulse.bootstrap(this)
         logger.info("Hiding ${server.pluginManager.plugins.size} plugins from players.")
     }
@@ -288,6 +307,7 @@ class PluginGuard : JavaPlugin(), Listener {
                 messages.reload()
                 messages.send(sender, "reloaded")
             }
+            "setup" -> setupCommand.execute(sender, args.drop(1))
             "update" -> io.github.darkstarworks.pluginpulse.PluginPulse.handleUpdateCommand(
                 this, sender, args.copyOfRange(1, args.size)
             )
@@ -319,7 +339,10 @@ class PluginGuard : JavaPlugin(), Listener {
         if (!command.name.equals("pluginguard", ignoreCase = true)) return emptyList()
         if (!sender.hasPermission("pluginguard.reload")) return emptyList()
         if (args.size == 1) {
-            return listOf("reload", "status", "update").filter { it.startsWith(args[0].lowercase()) }
+            return listOf("reload", "status", "setup", "update").filter { it.startsWith(args[0].lowercase()) }
+        }
+        if (args.size == 2 && args[0].equals("setup", ignoreCase = true)) {
+            return listOf("continue").filter { it.startsWith(args[1].lowercase()) }
         }
         if (args.size == 2 && args[0].equals("update", ignoreCase = true)) {
             return listOf("check", "download", "restore", "ignore", "unignore", "status")

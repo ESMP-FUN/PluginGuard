@@ -1,0 +1,25 @@
+@file:Suppress("DEPRECATION")
+
+package io.github.darkstarworks
+
+import net.md_5.bungee.api.chat.BaseComponent
+import net.md_5.bungee.api.chat.ClickEvent
+import net.md_5.bungee.api.chat.HoverEvent
+import net.md_5.bungee.api.chat.TextComponent
+import net.md_5.bungee.api.chat.hover.content.Text
+import org.bukkit.command.CommandSender
+
+/** Clickable chat through Spigot's own chat classes, kept apart so Paper never loads them. */
+internal object SpigotChat {
+
+    fun sendPieces(to: CommandSender, pieces: List<ChatPiece>) {
+        val parts = ArrayList<BaseComponent>()
+        for (p in pieces) {
+            val c = TextComponent(*TextComponent.fromLegacyText(p.text))
+            if (p.command != null) c.clickEvent = ClickEvent(ClickEvent.Action.RUN_COMMAND, p.command)
+            if (p.hover != null) c.hoverEvent = HoverEvent(HoverEvent.Action.SHOW_TEXT, Text(TextComponent.fromLegacyText(p.hover)))
+            parts += c
+        }
+        to.spigot().sendMessage(*parts.toTypedArray())
+    }
+}

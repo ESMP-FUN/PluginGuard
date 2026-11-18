@@ -12,11 +12,8 @@ someone probes.
 
 ## Downloads
 
-| Your server | Download | Java |
-| --- | --- | --- |
-| Minecraft 1.21.x | `PluginGuard-<version>.jar` | 21 |
-| Minecraft 26.1 or 26.2 | `PluginGuard-<version>-mc26.jar` | 25 |
-| Minecraft 26.3 | `PluginGuard-<version>-mc263.jar` | 25 |
+One jar, `PluginGuard-<version>.jar`, for Minecraft 1.21.x and every 26.x
+version. It runs on Java 21 or newer.
 
 Works on Paper, Purpur, Folia and other Paper forks. Spigot works too, without
 the brand, channel and query hiding.
@@ -27,12 +24,12 @@ Get it from [Modrinth](https://modrinth.com/plugin/pluginguard) or
 ## Building
 
 ```
-./gradlew build -Pmc=21     # 1.21.x, needs JDK 21
-./gradlew build -Pmc=26     # 26.1 and 26.2, needs JDK 25
-./gradlew build -Pmc=263    # 26.3, needs JDK 25
+./gradlew build
 ```
 
-The jar lands in `build/libs/`.
+Needs JDK 25 and JDK 21 installed (21 for ProGuard's view of the Java library).
+The jar lands in `build/libs/`. `./gradlew runServer -PrunMc=1.21.11` boots it on
+another Minecraft version in `../test-servers/`.
 
 ## Support
 

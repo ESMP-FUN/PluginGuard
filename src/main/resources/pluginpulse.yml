@@ -16,6 +16,6 @@ prefix: "<gold>[PluginGuard]</gold>"
 mode: notify
 check-interval-hours: 6
 
-# PluginGuard ships separate builds for 1.21.x, 26.1-26.2 ("-mc26") and 26.3
-# ("-mc263"). Each 26.x build follows its own release line.
-track: ${track}
+# One jar for every Minecraft version, so no track. Servers still on an old
+# "-mc26" or "-mc263" jar reach this one once Modrinth lists no version with
+# those endings (see the note in .github/workflows/release.yml).

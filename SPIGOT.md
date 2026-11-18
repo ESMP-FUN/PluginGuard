@@ -6,18 +6,18 @@
 [/CENTER]
 
 
-
-Type [COLOR=#cc6633][I]/pl[/I][/COLOR] on most servers and you get the full plugin list. That list is a gift to anyone looking for a way in: a plugin with a known bug, an old version, a command to abuse. PluginGuard closes every way players find it out, and warns your staff when someone tries.
+Type [COLOR=#cc6633][ICODE]/pl[/ICODE][/COLOR] on most servers and you get the full plugin list.
+That list is a gift to anyone looking for a way in: a plugin with a known bug, an old version, a command to abuse.
+PluginGuard closes every way players find it out, and warns your staff when someone tries.
 
 Lightweight, no database. Drop it in and you're protected.
 
 
-
 [SPOILER=What it hides]
 [LIST]
-[*][I]/plugins[/I], [I]/pl[/I], [I]/ver[/I], [I]/version[/I], [I]/about[/I], [I]/help[/I], [I]/icanhasbukkit[/I]
-[*][I]/bukkit:...[/I] and [I]/minecraft:...[/I] commands, like [I]/bukkit:plugins[/I]
-[*]Commands with a plugin name in front, like [I]/essentials:home[/I]. The part before the colon [B]is[/B] the plugin's name
+[*][ICODE]/plugins[/ICODE], [ICODE]/pl[/ICODE], [ICODE]/ver[/ICODE], [ICODE]/version[/ICODE], [ICODE]/about[/ICODE], [ICODE]/help[/ICODE], [ICODE]/icanhasbukkit[/ICODE]
+[*][ICODE]/bukkit:...[/ICODE] and [ICODE]/minecraft:...[/ICODE] commands, like [ICODE]/bukkit:plugins[/ICODE]
+[*]Commands with a plugin name in front, like [ICODE]/essentials:home[/ICODE]. The part before the colon [B]is[/B] the plugin's name
 [*]Plugin commands in the TAB list, and TAB suggestions after a hidden command
 [*]The "You don't have permission" reply, which quietly proves a plugin is installed
 [*]The server software, in the server list [B]and[/B] on the F3 screen in game
@@ -26,23 +26,21 @@ Lightweight, no database. Drop it in and you're protected.
 [/LIST]
 Every blocked command gets exactly the reply a made-up command gets, so players can't tell anything was hidden.
 [/SPOILER]
-
 [SPOILER=Features]
 [LIST]
 [*][B]Choose what players see.[/B] "Unknown command", an empty list, a fake plugin list, or your server's "no permission" message.
 [*][B]Fake plugin list.[/B] Make a heavily modded server look like plain Paper with a couple of harmless extras.
-[*][B]Blocks popular plugin commands.[/B] [I]/essentials[/I], [I]/lp[/I], [I]/we[/I], [I]/co[/I], [I]/mv[/I], [I]/dynmap[/I] and more all answer "Unknown command".
-[*][B]Fake server brand.[/B] Show [COLOR=#33aa33][I]vanilla[/I][/COLOR], or anything you like, in the server list and on the F3 screen.
-[*][B]Aggressive mode.[/B] Hide [I]every[/I] plugin command unless a player has permission for it.
-[*][B]Warns your staff.[/B] Notices when someone goes looking and tells staff in game. Normal [I]/help[/I] use is ignored.
+[*][B]Blocks popular plugin commands.[/B] [ICODE]/essentials[/ICODE], [ICODE]/lp[/ICODE], [ICODE]/we[/ICODE], [ICODE]/co[/ICODE], [ICODE]/mv[/ICODE], [ICODE]/dynmap[/ICODE] and more all answer "Unknown command".
+[*][B]Fake server brand.[/B] Show [COLOR=#33aa33]vanilla[/COLOR], or anything you like, in the server list and on the F3 screen.
+[*][B]Aggressive mode.[/B] Hide every plugin command unless a player has permission for it.
+[*][B]Warns your staff.[/B] Notices when someone goes looking and tells staff in game. Normal [ICODE]/help[/ICODE] use is ignored.
 [*][B]Discord warnings and automatic kicks.[/B] Get every warning in a Discord channel, and kick or ban probers automatically.
 [*][B]Honeypot commands.[/B] Made-up commands no normal player would type. One use and you know who is snooping.
 [*][B]Staff bypass.[/B] Staff see the real server and are never counted.
-[*][B]Every message editable[/B] in [I]messages.yml[/I].
-[*][B]Instant reload.[/B] Run [I]/pluginguard reload[/I], no restart.
+[*][B]Every message editable[/B] in [ICODE]messages.yml[/ICODE].
+[*][B]Instant reload.[/B] Run [ICODE]/pluginguard reload[/ICODE], no restart.
 [/LIST]
 [/SPOILER]
-
 [SPOILER=Compatibility]
 [LIST]
 [*][B]Minecraft:[/B] 1.21.x, 26.1, 26.2 and 26.3
@@ -51,42 +49,42 @@ Every blocked command gets exactly the reply a made-up command gets, so players 
 [*][B]Spigot / CraftBukkit:[/B] works. The server brand, plugin channels and query answer can't be hidden there
 [*][B]Folia:[/B] fully supported
 [/LIST]
-Three downloads: [B]PluginGuard-<version>.jar[/B] for 1.21.x, [B]PluginGuard-<version>-mc26.jar[/B] for 26.1 and 26.2, and [B]PluginGuard-<version>-mc263.jar[/B] for 26.3. Grab the one that matches your server.
+One download, [B]PluginGuard-<version>.jar[/B], for 1.21.x and every 26.x version.
 [/SPOILER]
-
 [SPOILER=Installation]
 [LIST=1]
-[*]Put the jar that matches your Minecraft version in your [I]plugins/[/I] folder.
+[*]Put the jar in your [ICODE]plugins/[/ICODE] folder.
 [*]Start the server.
 [/LIST]
-That's it, everything is on by default. To change anything, edit [I]plugins/PluginGuard/config.yml[/I] and run [I]/pluginguard reload[/I]. Every setting is explained in the file and in the [URL=https://github.com/ESMP-FUN/PluginGuard/tree/main/docs]guide[/URL].
+That's it, everything is on by default.
+To change anything, edit [ICODE]plugins/PluginGuard/config.yml[/ICODE] and run [ICODE]/pluginguard reload[/ICODE]. 
+Every setting is explained in the config and in the [URL=https://github.com/ESMP-FUN/PluginGuard/tree/main/docs]guide[/URL].
 [/SPOILER]
-
 [SPOILER=Commands & permissions]
 [LIST]
-[*][B]/pluginguard reload[/B]: loads your changes to the config and messages
-[*][B]/pluginguard status[/B]: shows what is being hidden right now
-[*][B]/pluginguard update[/B]: checks for a new version and installs it
-[*]Short form [B]/pg[/B]. All need [I]pluginguard.reload[/I]
+[*][ICODE]/pluginguard reload[/ICODE]: loads your changes to the config and messages
+[*][ICODE]/pluginguard status[/ICODE]: shows what is being hidden right now
+[*][ICODE]/pluginguard setup[/ICODE]: a short tour of the main settings, in game
+[*][ICODE]/pluginguard update[/ICODE]: checks for a new version and installs it
+[*]Short form [ICODE]/pg[/ICODE]. All need [ICODE]pluginguard.reload[/ICODE]
 [/LIST]
 [LIST]
-[*][B]pluginguard.bypass[/B]: see the real server, never counted (default: op)
-[*][B]pluginguard.reload[/B]: use /pluginguard (default: op)
-[*][B]pluginguard.alerts[/B]: get snooping warnings in chat (default: op)
+[*][ICODE]pluginguard.bypass[/ICODE]: see the real server, never counted (default: [ICODE]OP[/ICODE])
+[*][ICODE]pluginguard.reload[/ICODE]: use [ICODE]/pluginguard[/ICODE] (default: [ICODE]OP[/ICODE])
+[*][ICODE]pluginguard.alerts[/ICODE]: get snooping warnings in chat (default: [ICODE]OP[/ICODE])
 [/LIST]
 [/SPOILER]
 
 
+[SIZE=5][B]Pairs well with Better Anti Dupe[/B][/SIZE]
 
-[SIZE=5][B]Pairs well with AntiDupePro[/B][/SIZE]
-
-Running PluginGuard? Take a look at [URL=https://www.spigotmc.org/resources/antidupepro.135719/][B]AntiDupePro[/B][/URL] too. It follows every item from where it came from and catches duplication. Hiding your plugin list makes it harder for dupers to know what they're up against, so the two work well together.
-
+Running PluginGuard? Take a look at [URL=https://www.spigotmc.org/resources/better-anti-dupe.135719/][B]Better Anti-Dupe[/B][/URL] too.
+It follows every item from where it came from and catches duplication.
+Hiding your plugin list makes it harder for dupers to know what they're up against, so the two work well together.
 
 
 [CENTER]
 [SIZE=4][B]Source & support[/B][/SIZE]
-[URL=https://github.com/ESMP-FUN/PluginGuard/tree/main/docs]Guide[/URL]
-[URL=https://github.com/ESMP-FUN/PluginGuard]GitHub: source & issues[/URL]
-[URL=https://ko-fi.com/darkstarworks]Donate on Ko-fi[/URL]
+
+[URL=https://github.com/ESMP-FUN/PluginGuard/tree/main/docs]Guide[/URL]  |  [URL=https://github.com/ESMP-FUN/PluginGuard]GitHub: source & issues[/URL]  |  [URL=https://ko-fi.com/darkstarworks]Donate on Ko-fi[/URL]
 [/CENTER]

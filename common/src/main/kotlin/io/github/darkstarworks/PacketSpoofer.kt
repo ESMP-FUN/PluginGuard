@@ -17,6 +17,10 @@ import java.util.concurrent.ConcurrentHashMap
  * Both go out in the configuration phase, before PlayerJoinEvent, so the handler is added to every
  * connection from the server channel. Server types are found by reflection; any failure sends the
  * packet unchanged.
+ *
+ * TODO(26.4): re-test on Paper 26.4 that the F3 brand and the channel list are rewritten. Vanilla
+ * snapshot 10 still has every class and field looked up here; Paper's CraftServer.getServer and
+ * ServerConnectionListener can only be checked once Paper 26.4 exists.
  */
 class PacketSpoofer(private val plugin: PluginGuard) {
 
@@ -83,6 +87,7 @@ class PacketSpoofer(private val plugin: PluginGuard) {
         }
 
         installed = true
+        if (Platform.isPaper) plugin.logger.info("Hooked into ${channels.size} network listener(s) to hide the in-game server brand and plugin channels.")
         for (future in channels) {
             val serverChannel = future.channel() ?: continue
             serverChannel.eventLoop().execute {

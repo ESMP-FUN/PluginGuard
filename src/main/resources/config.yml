@@ -19,6 +19,16 @@ update:
   # How often to check, in hours.
   check-interval-hours: 6
 
+# ----- Setup tour -----
+
+# /pluginguard setup walks you through the main settings below, one question
+# at a time, and every answer works straight away.
+setup:
+  # Reminds staff with the setup permission about the tour when they join,
+  # at most once a week and three times in all. It stops for good once the
+  # tour has been opened. false never reminds.
+  reminder: true
+
 # ----- What players see -----
 
 # What /plugins, /version, /help and /icanhasbukkit answer:

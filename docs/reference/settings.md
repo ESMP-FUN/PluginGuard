@@ -79,3 +79,13 @@ always emptied.
 | `check-interval-hours` | `6` | How often to check |
 
 </details>
+
+<details>
+
+<summary>Setup tour (setup:)</summary>
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `reminder` | `true` | Reminds staff with `pluginguard.setup` about `/pluginguard setup` when they join, at most once a week and three times in all |
+
+</details>

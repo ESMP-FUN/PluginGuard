@@ -2,6 +2,15 @@
 
 All notable changes to PluginGuard will be documented in this file.
 
+## [1.5.0] - unreleased
+
+### Changed
+- **One download for every Minecraft version.** `PluginGuard-<version>.jar` runs on 1.21.x and every 26.x version, on Java 21 or newer. The `-mc26` and `-mc263` jars are gone; servers on them are offered this one by the updater.
+
+### Added
+- **`/pluginguard setup`**, a short in-game tour of the main settings. Each answer works straight away. It opens as a menu on Paper 1.21.6 and newer, and in chat elsewhere. Staff with `pluginguard.setup` get a reminder when they join until they open it (`setup.reminder` in config.yml turns that off).
+- **The startup log says which Minecraft version and server kind PluginGuard found**, and whether it could hook in to hide the in-game brand and plugin channels.
+
 ## [1.4.0] - 2026-09-27
 
 Tested builds: Paper 1.21.11, 26.2 and 26.3.

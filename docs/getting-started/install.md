@@ -3,13 +3,10 @@
 PluginGuard works as soon as it is installed. Everything it hides is on by
 default.
 
-## 1. Pick the right download
+## 1. Download it
 
-| Your server | Download |
-| --- | --- |
-| Minecraft 1.21.x | `PluginGuard-<version>.jar` |
-| Minecraft 26.1 or 26.2 | `PluginGuard-<version>-mc26.jar` |
-| Minecraft 26.3 | `PluginGuard-<version>-mc263.jar` |
+There is one download, `PluginGuard-<version>.jar`, for Minecraft 1.21.x and
+every 26.x version.
 
 ## 2. Install it
 
@@ -34,6 +31,12 @@ Join as a normal player (not an operator) and type `/pl`. You should get
 `Unknown or incomplete command`, the same as for a made-up command.
 
 Run `/pluginguard status` as an operator to see everything that is on.
+
+## 5. Take the tour (optional)
+
+Type `/pluginguard setup` in game. It asks about the main settings one at a
+time, and each answer works straight away. On Paper 1.21.6 and newer it opens
+as a menu; elsewhere the questions appear in chat with buttons to click.
 
 {% hint style="info" %}
 Updates are checked for you. Staff are told when one is out, and

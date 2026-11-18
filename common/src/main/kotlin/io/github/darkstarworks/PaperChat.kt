@@ -2,6 +2,7 @@ package io.github.darkstarworks
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
+import net.kyori.adventure.text.event.HoverEvent
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
@@ -33,6 +34,18 @@ internal object PaperChat {
                 .append(context)
                 .build()
         )
+    }
+
+    fun sendPieces(to: CommandSender, pieces: List<ChatPiece>) {
+        val legacy = LegacyComponentSerializer.legacySection()
+        val line = Component.text()
+        for (p in pieces) {
+            var c = legacy.deserialize(p.text)
+            if (p.command != null) c = c.clickEvent(ClickEvent.runCommand(p.command))
+            if (p.hover != null) c = c.hoverEvent(HoverEvent.showText(legacy.deserialize(p.hover)))
+            line.append(c)
+        }
+        to.sendMessage(line.build())
     }
 
     fun permissionDenied(to: CommandSender) {

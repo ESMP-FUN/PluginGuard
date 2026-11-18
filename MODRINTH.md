@@ -52,14 +52,14 @@ Every blocked command gets exactly the reply a made-up command gets, so players 
 | **Spigot / CraftBukkit** | Works. The server brand, plugin channels and query answer can't be hidden there |
 | **Folia** | Fully supported |
 
-Three downloads: `PluginGuard-<version>.jar` for 1.21.x, `PluginGuard-<version>-mc26.jar` for 26.1 and 26.2, and `PluginGuard-<version>-mc263.jar` for 26.3. Grab the one that matches your server.
+One download, `PluginGuard-<version>.jar`, for 1.21.x and every 26.x version.
 
 </details>
 
 <details>
 <summary><b>Installation</b></summary>
 
-1. Put the jar that matches your Minecraft version in your `plugins/` folder.
+1. Put the jar in your `plugins/` folder.
 2. Start the server.
 
 That's it, everything is on by default. To change anything, edit `plugins/PluginGuard/config.yml` and run `/pluginguard reload`. Every setting is explained in the file and in the [guide](https://github.com/ESMP-FUN/PluginGuard/tree/main/docs).
@@ -73,6 +73,7 @@ That's it, everything is on by default. To change anything, edit `plugins/Plugin
 | --- | --- |
 | `/pluginguard reload` | Loads your changes to the config and messages |
 | `/pluginguard status` | Shows what is being hidden right now |
+| `/pluginguard setup` | A short tour of the main settings, in game |
 | `/pluginguard update` | Checks for a new version and installs it |
 
 Short form: `/pg`. All need `pluginguard.reload`.
