@@ -20,8 +20,7 @@ jobs:
             25
             21
 
-      # v5, not v6: v6 moves caching into a proprietary component under Gradle's Terms of Use.
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
 
       # One jar for every Minecraft version. JDK 25 compiles, JDK 21 is needed for ProGuard.
       #
