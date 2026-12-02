@@ -112,9 +112,9 @@ block-common-plugin-commands: true
 
 # ----- Server software -----
 
-# Hides that you run Paper (or Spigot, Purpur...) in the server list, on the
-# F3 screen in game, and in the query answer. They show fake-server-brand
-# instead. The F3 screen and query need Paper.
+# Hides that you run Paper (or Spigot, Purpur...) on the F3 screen in game,
+# and from server list websites and scanners that ask your server what it
+# runs. They get fake-server-brand instead. Needs Paper.
 hide-server-brand: true
 
 # What to show instead, for example "vanilla".
@@ -167,7 +167,7 @@ logging:
     # /help and /? never count, normal players use them all the time.
     # Staff are warned once a player reaches score-threshold points within
     # window-seconds. With the defaults: 5 points within 60 seconds, so
-    # /pl followed by /ver is enough.
+    # /pl, /ver and /about are enough, and so is one honeypot command.
     score-threshold: 5
     window-seconds: 60
 

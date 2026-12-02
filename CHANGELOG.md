@@ -11,6 +11,12 @@ All notable changes to PluginGuard will be documented in this file.
 - **`/pluginguard setup`**, a short in-game tour of the main settings. Each answer works straight away. It opens as a menu on Paper 1.21.6 and newer, and in chat elsewhere. Staff with `pluginguard.setup` get a reminder when they join until they open it (`setup.reminder` in config.yml turns that off).
 - **The startup log says which Minecraft version and server kind PluginGuard found**, and whether it could hook in to hide the in-game brand and plugin channels.
 
+### Fixed
+- **The setup tour window is wider**, so each explanation fits on fewer lines.
+- **The join reminder about `/pluginguard setup` only goes to staff who can run it** (it needs `pluginguard.reload` too).
+- **The tour and config.yml no longer say that /pl and then /ver sets off a warning.** That adds up to 4 points, one short of the default 5; it takes a third try like /about, or one honeypot command.
+- **The settings now say where the fake server brand shows.** The game's own server list never shows it; server list websites, scanners and the F3 screen do. It needs Paper; on Spigot nothing changes.
+
 ## [1.4.0] - 2026-09-27
 
 Tested builds: Paper 1.21.11, 26.2 and 26.3.

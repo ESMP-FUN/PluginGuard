@@ -206,6 +206,8 @@ class PluginGuard : JavaPlugin(), Listener {
         }
     }
 
+    // TODO(26.4): vanilla 26.4 also sends the command list before play starts. Check on Paper 26.4
+    // that this event still covers that list.
     @EventHandler(priority = EventPriority.LOWEST)
     fun onCommandSend(event: PlayerCommandSendEvent) {
         val s = settings

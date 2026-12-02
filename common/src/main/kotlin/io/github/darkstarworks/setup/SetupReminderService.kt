@@ -23,7 +23,8 @@ class SetupReminderService(
         if (!plugin.config.getBoolean("setup.reminder", true)) return
         if (state.completed) return
         val player = event.player
-        if (!player.hasPermission(PERMISSION)) return
+        // /pluginguard itself needs pluginguard.reload, so a hint without it would point at a closed door.
+        if (!player.hasPermission(PERMISSION) || !player.hasPermission("pluginguard.reload")) return
         val now = System.currentTimeMillis()
 
         if (state.touched) {

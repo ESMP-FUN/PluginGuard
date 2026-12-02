@@ -64,6 +64,10 @@ allprojects {
             name = "jitpack"
             content { includeGroup("com.github.ESMP-FUN.PluginPulse") }
         }
+        maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") {
+            name = "spigot"
+            content { includeGroup("org.spigotmc") }
+        }
     }
 
     apply(plugin = "org.jetbrains.kotlin.jvm")
@@ -113,8 +117,12 @@ dependencies {
 tasks.test { useJUnitPlatform() }
 
 val proguardLibraries: Configuration = configurations.create("proguardLibraries")
+// Read before the Paper API, so ProGuard sees Bukkit's classes as Spigot has them. Otherwise a stack
+// frame it works out can name a Paper-only type, and Spigot then refuses to load that class.
+val proguardSpigot: Configuration = configurations.create("proguardSpigot")
 
 dependencies {
+    proguardSpigot("org.spigotmc:spigot-api:1.21.11-R0.1-SNAPSHOT") { isTransitive = false }
     proguardLibraries("io.papermc.paper:paper-api:$paper263")
     netty.forEach { proguardLibraries(it) }
 }
@@ -151,6 +159,7 @@ val proguardJar = tasks.register<ProGuardTask>("proguardJar") {
         .map { it.metadata.installationPath.dir("jmods") }
     listOf("java.base", "java.logging", "java.net.http", "java.desktop", "java.sql")
         .forEach { m -> libraryjars(jmods.map { it.file("$m.jmod") }) }
+    libraryjars(proguardSpigot)
     libraryjars(proguardLibraries)
 }
 

@@ -120,7 +120,7 @@ setup:
       title: "How quickly should staff be warned?"
       desc: |-
         Each snooping attempt adds points: /pl or /ver adds 2, /bukkit:plugins adds 3, a honeypot command adds 5.
-        Staff are warned once a player reaches this many points within a minute. With 5, typing /pl and then /ver is enough.
+        Staff are warned once a player reaches this many points within a minute. With 5, typing /pl, /ver and /about is enough, and so is one honeypot command.
       options:
         "3": "Very quickly (3)"
         "5": "Normal (5)"
@@ -128,8 +128,8 @@ setup:
     hide-server-brand:
       title: "Hide your server software?"
       desc: |-
-        Shows "vanilla" (or whatever you set in fake-server-brand) instead of Paper or Spigot, in the server list and on the F3 screen in game.
-        On Spigot only the server list can be changed.
+        Shows "vanilla" (or whatever you set in fake-server-brand) instead of Paper on the F3 screen in game, and to server list websites and scanners that ask your server what it runs.
+        Needs Paper.
     hide-plugin-channels:
       title: "Hide plugin channels?"
       desc: |-
