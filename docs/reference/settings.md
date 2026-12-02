@@ -39,7 +39,7 @@ after a change.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `hide-server-brand` | `true` | Shows `fake-server-brand` in the server list, on F3 and in the query answer |
+| `hide-server-brand` | `true` | Shows `fake-server-brand` on F3, to server list websites and scanners, and in the query answer. Paper only |
 | `fake-server-brand` | `vanilla` | The brand to show |
 | `hide-plugin-channels` | `true` | Empties the list of plugin channels players' games get on join. Paper only |
 | `allowed-plugin-channels` | empty | Channels to keep, like `worldedit:cui` for the WorldEdit CUI mod |
@@ -59,7 +59,7 @@ always emptied.
 | `log-max-size-mb` | `5` | Size at which `probes.log` moves to `probes.old.log`. `0` never |
 | `log-individual-probes` | `false` | Writes every attempt to the console |
 | `detection.enabled` | `true` | Turns warnings on or off |
-| `detection.score-threshold` | `5` | Points that cause a warning |
+| `detection.score-threshold` | `5` | Points that cause a warning. `/pl` is 2, `/bukkit:plugins` 3, a honeypot 5 |
 | `detection.window-seconds` | `60` | How long points count |
 | `detection.alert-cooldown-seconds` | `300` | Wait before the same player can cause another warning |
 | `detection.notify-permission` | `pluginguard.alerts` | Who gets warnings in chat |

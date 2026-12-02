@@ -2,18 +2,23 @@
 
 Hide which plugins your Minecraft server runs, and find out who goes looking.
 
+<img width="640" alt="A player typed /pl, /ver and /about. Each answers Unknown command, and staff get a PluginGuard warning" src="docs/.gitbook/assets/hero.png" />
+
 PluginGuard blocks `/plugins`, `/version`, namespaced commands like
 `/essentials:home`, TAB probing, the server brand, plugin channels and the query
 answer. Every blocked command gets the same reply a made-up command gets, so
 players can't tell what was hidden. Staff are warned in chat or Discord when
 someone probes.
 
-**[Read the guide](docs/README.md)** to install and set it up.
+**[Read the guide](docs/README.md)** to install and set it up. After
+installing, `/pluginguard setup` walks you through the main settings in game:
+
+<img width="440" alt="A question from the setup tour: What should /plugins answer?" src="docs/.gitbook/assets/tour-hide-mode.png" />
 
 ## Downloads
 
-One jar, `PluginGuard-<version>.jar`, for Minecraft 1.21.x and every 26.x
-version. It runs on Java 21 or newer.
+One jar, `PluginGuard-<version>.jar`, for Minecraft 1.21.x up to 26.3, ready
+for 26.4. It runs on Java 21 or newer.
 
 Works on Paper, Purpur, Folia and other Paper forks. Spigot works too, without
 the brand, channel and query hiding.

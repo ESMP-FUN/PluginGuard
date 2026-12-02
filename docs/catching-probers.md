@@ -1,74 +1,60 @@
 # Catch players who go looking
 
-PluginGuard counts it when a player tries a hidden command and warns your staff
-when someone clearly goes looking. It is on by default.
+PluginGuard counts it when a player tries a hidden command, and warns your
+staff when someone clearly goes looking. It is on from the start.
 
-## How it decides
+## Step 1 - See a warning
 
-Each attempt adds points. Once a player reaches `score-threshold` points within
-`window-seconds`, staff are warned.
+Here a player typed `/pl`, `/ver` and `/about` within a few seconds:
+
+<figure><img src=".gitbook/assets/alert-chat.png" alt="Three Unknown or incomplete command replies, then: [PluginGuard] BSTester looks like they are searching for your plugins (score 6 in 4 seconds): /pl, /ver, /about"><figcaption></figcaption></figure>
+
+The player only ever saw "Unknown command". The gold line goes to staff:
+
+* online players with `pluginguard.alerts` (operators by default);
+* the console, always:
+
+```
+[PG »] BSTester looks like they are searching for your plugins (score 6 in 4 seconds): /pl, /ver, /about
+```
+
+It names the player, their points, how fast they got there, and what they typed.
+
+## Step 2 - Understand the points
+
+Each try adds points:
 
 | Points | For |
 | --- | --- |
-| 5 | A honeypot command |
+| 5 | A honeypot command (next page) |
 | 3 | `/bukkit:...`, `/minecraft:...`, `/essentials:home` style commands, `/icanhasbukkit` |
 | 2 | `/pl`, `/plugins`, `/ver`, `/version`, `/about` |
-| 1 | One of the `common-plugin-commands` |
+| 1 | One of the `common-plugin-commands`, like `/lp` |
 
-With the defaults (5 points within 60 seconds), `/pl` followed by `/ver` is
-enough. `/help` and `/?` never count. Players with `pluginguard.bypass` are
-never counted.
+Once a player reaches `score-threshold` points within `window-seconds`, staff
+are warned. With the defaults, 5 points within 60 seconds, `/pl` and `/ver`
+alone (4 points) stay quiet; a third try like `/about`, or one honeypot
+command, sets it off.
 
-## Who gets warned
+`/help` and `/?` never count, because ordinary players type them all the time.
+Players with `pluginguard.bypass` are never counted.
 
-* Online players with `pluginguard.alerts` (operators by default)
-* The console, always
-* A Discord channel, if you set one up below
-
-The same player can't cause another warning for `alert-cooldown-seconds`
-(5 minutes by default).
-
-## Set up honeypots
-
-A honeypot is a made-up command only someone searching your server would try.
-One use is a warning straight away.
-
-```yaml
-honeypot-commands:
-  - "staffchat"
-  - "opme"
-```
-
-Pick names that don't exist on your server.
-
-## Get warnings in Discord
-
-1. In Discord, open the channel's settings, then **Integrations**, then **Webhooks**.
-2. Create a webhook and copy its URL.
-3. Paste it into `config.yml`:
+## Step 3 - Tune it
 
 ```yaml
 logging:
   detection:
-    discord-webhook: "https://discord.com/api/webhooks/..."
+    score-threshold: 5
+    window-seconds: 60
+    alert-cooldown-seconds: 300
 ```
 
-4. Run `/pluginguard reload`.
+* **Too many warnings?** Raise `score-threshold`, or take commands your players
+  use from `common-plugin-commands`.
+* **Want them sooner?** Lower it. 3 warns on `/pl` plus any other try.
+* `alert-cooldown-seconds` is how long the same player stays quiet after a
+  warning. 300 is 5 minutes.
 
-## Kick or ban automatically
+Run `/pluginguard reload` after a change.
 
-`alert-commands` runs console commands when a player sets off a warning.
-`%player%` is their name, `%uuid%` their UUID, `%score%` their points.
-
-```yaml
-logging:
-  detection:
-    alert-commands:
-      - "kick %player% Please don't probe the server."
-```
-
-## Keep a record
-
-Set `log-to-file: true` to write every attempt to
-`plugins/PluginGuard/probes.log`. Past `log-max-size-mb` (5 MB) it moves to
-`probes.old.log` and a new file starts.
+Next: [Honeypots, Discord and kicks](guides/act-on-warnings.md).

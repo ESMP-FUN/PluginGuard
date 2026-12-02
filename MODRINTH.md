@@ -6,6 +6,8 @@ Type `/pl` on most servers and you get the full plugin list. That list is a gift
 
 Lightweight, no database. Drop it in and you're protected.
 
+<img width="640" alt="A player typed /pl, /ver and /about. Each answers Unknown command, and staff get a PluginGuard warning" src="https://raw.githubusercontent.com/ESMP-FUN/PluginGuard/main/docs/.gitbook/assets/hero.png" />
+
 ---
 
 <details>
@@ -16,7 +18,7 @@ Lightweight, no database. Drop it in and you're protected.
 - Commands with a plugin name in front, like `/essentials:home`. The part before the colon *is* the plugin's name
 - Plugin commands in the TAB list, and TAB suggestions after a hidden command
 - The "You don't have permission" reply, which quietly proves a plugin is installed
-- The server software, in the server list **and** on the F3 screen in game
+- The server software, on the F3 screen in game **and** for server list websites and scanners
 - The list of plugin channels every player's game gets on join, which names plugins like WorldEdit outright
 - The query port, which normally hands your full plugin list to anyone who asks
 
@@ -30,7 +32,7 @@ Every blocked command gets exactly the reply a made-up command gets, so players 
 - **Choose what players see.** "Unknown command", an empty list, a fake plugin list, or your server's "no permission" message.
 - **Fake plugin list.** Make a heavily modded server look like plain Paper with a couple of harmless extras.
 - **Blocks popular plugin commands.** `/essentials`, `/lp`, `/we`, `/co`, `/mv`, `/dynmap` and more all answer "Unknown command".
-- **Fake server brand.** Show `vanilla`, or anything you like, in the server list and on the F3 screen.
+- **Fake server brand.** Show `vanilla`, or anything you like, on the F3 screen and to server list websites.
 - **Aggressive mode.** Hide *every* plugin command unless a player has permission for it.
 - **Warns your staff.** Notices when someone goes looking and tells staff in game. Normal `/help` use is ignored.
 - **Discord warnings and automatic kicks.** Get every warning in a Discord channel, and kick or ban probers automatically.
@@ -38,6 +40,11 @@ Every blocked command gets exactly the reply a made-up command gets, so players 
 - **Staff bypass.** Staff see the real server and are never counted.
 - **Every message editable** in `messages.yml`.
 - **Instant reload.** Run `/pluginguard reload`, no restart.
+- **Setup tour.** `/pluginguard setup` asks about the main settings one at a time, in game, and every answer works straight away.
+
+<img width="440" alt="A question from the setup tour: What should /plugins answer?" src="https://raw.githubusercontent.com/ESMP-FUN/PluginGuard/main/docs/.gitbook/assets/tour-hide-mode.png" />
+
+<img width="480" alt="Three Unknown command replies, then the PluginGuard warning to staff" src="https://raw.githubusercontent.com/ESMP-FUN/PluginGuard/main/docs/.gitbook/assets/alert-chat.png" />
 
 </details>
 
@@ -46,13 +53,13 @@ Every blocked command gets exactly the reply a made-up command gets, so players 
 
 | | |
 | --- | --- |
-| **Minecraft** | 1.21.x, 26.1, 26.2 and 26.3 |
+| **Minecraft** | 1.21.x up to 26.3, ready for 26.4 |
 | **Java** | 21 for 1.21.x, 25 for 26.x |
 | **Best on** | Paper, Purpur, Pufferfish, Folia, Leaf and other Paper forks |
 | **Spigot / CraftBukkit** | Works. The server brand, plugin channels and query answer can't be hidden there |
 | **Folia** | Fully supported |
 
-One download, `PluginGuard-<version>.jar`, for 1.21.x and every 26.x version.
+One download, `PluginGuard-<version>.jar`, for every version above.
 
 </details>
 
@@ -62,7 +69,7 @@ One download, `PluginGuard-<version>.jar`, for 1.21.x and every 26.x version.
 1. Put the jar in your `plugins/` folder.
 2. Start the server.
 
-That's it, everything is on by default. To change anything, edit `plugins/PluginGuard/config.yml` and run `/pluginguard reload`. Every setting is explained in the file and in the [guide](https://github.com/ESMP-FUN/PluginGuard/tree/main/docs).
+That's it, everything is on by default. Join as an operator and run `/pluginguard setup` for a short tour of the main settings. To change anything, edit `plugins/PluginGuard/config.yml` and run `/pluginguard reload`. Every setting is explained in the file and in the [guide](https://github.com/ESMP-FUN/PluginGuard/tree/main/docs).
 
 </details>
 
@@ -82,6 +89,7 @@ Short form: `/pg`. All need `pluginguard.reload`.
 | --- | --- | --- |
 | `pluginguard.bypass` | See the real server, never counted | op |
 | `pluginguard.reload` | Use `/pluginguard` | op |
+| `pluginguard.setup` | Use `/pluginguard setup` and get its reminder on join | op |
 | `pluginguard.alerts` | Get snooping warnings in chat | op |
 
 </details>

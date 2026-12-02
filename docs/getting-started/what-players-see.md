@@ -1,48 +1,55 @@
 # Choose what players see
 
-`hide-mode` in `config.yml` decides what `/plugins`, `/version`, `/help` and
-`/icanhasbukkit` answer. Change it, then run `/pluginguard reload`.
+Pick the answer `/plugins`, `/version`, `/help` and `/icanhasbukkit` give. The
+tour asked this as question 3; here is what each answer looks like.
 
-| `hide-mode` | `/plugins` answers |
-| --- | --- |
-| `unknown-command` | `Unknown or incomplete command`, like a made-up command. The default, and the hardest to see through |
-| `empty` | `Plugins (0):` |
-| `fake-list` | The names in `fake-plugins` |
-| `permission-denied` | Your server's normal "no permission" message |
+## Step 1 - Compare the four answers
 
-## Show a fake plugin list
+**`unknown-command`**, the default and the hardest to see through:
 
-1. Set `hide-mode: "fake-list"`.
-2. Put the names you want to show under `fake-plugins`:
+<figure><img src="../.gitbook/assets/plugins-unknown-command.png" alt="Unknown or incomplete command. See below for error, pl<--[HERE]"><figcaption></figcaption></figure>
+
+**`empty`**, a plugin list with nothing in it:
+
+<figure><img src="../.gitbook/assets/plugins-empty.png" alt="Plugins (0):"><figcaption></figcaption></figure>
+
+**`fake-list`**, made-up names, and `/version` shows a made-up server:
+
+<figure><img src="../.gitbook/assets/plugins-fake-list.png" alt="Plugins (4): ServerCore, WorldManager, CoreProtect, EveryoneChat. This server is running vanilla version 26.3"><figcaption></figcaption></figure>
+
+**`permission-denied`**, your server's own "no permission" reply:
+
+<figure><img src="../.gitbook/assets/plugins-permission-denied.png" alt="I'm sorry, but you do not have permission to perform this command. Please contact the server administrators if you believe that this is in error."><figcaption></figcaption></figure>
+
+## Step 2 - Change it
+
+Run the tour again (`/pluginguard setup`, question 3), or set it in
+`plugins/PluginGuard/config.yml`:
 
 ```yaml
 hide-mode: "fake-list"
+```
+
+Then run `/pluginguard reload`.
+
+## Step 3 - Pick your fake plugin names
+
+With `fake-list`, `/plugins` shows the names under `fake-plugins`. Pick names
+that sound like a plain server:
+
+```yaml
 fake-plugins:
   - "ServerCore"
   - "WorldManager"
 ```
 
-3. Run `/pluginguard reload`.
-
-`/version` then shows `fake-server-brand` and your Minecraft version. To change
-the wording itself, see [Messages](../reference/messages.md).
-
-## Show a different server brand
-
-Players see `fake-server-brand` in the server list, on the F3 screen and in the
-query answer:
-
-```yaml
-hide-server-brand: true
-fake-server-brand: "vanilla"
-```
+`/version` shows `fake-server-brand` (see [Server software and plugin channels](../guides/server-software.md))
+and your real Minecraft version.
 
 {% hint style="info" %}
-The F3 screen and the query answer need Paper. On Spigot only the server list
-changes.
+**Want different wording?** Every line except "Unknown command" and the "no
+permission" reply is in `messages.yml`. See [Messages](../reference/messages.md).
+Those two are copied from your server, so they always match it exactly.
 {% endhint %}
 
-## Let a player use a hidden command
-
-Remove it from `common-plugin-commands` or `protected-commands`, or give the
-player `pluginguard.bypass`.
+Next: [Plugin commands and TAB](../guides/commands-and-tab.md).
