@@ -10,15 +10,15 @@ buildscript {
     dependencies {
         // 7.9.1+ reads Java 25 class files (the Paper 26.x API).
         classpath("com.guardsquare:proguard-gradle:7.10.0")
-        classpath("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.20")
+        classpath("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
     }
     configurations.classpath {
-        resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.20")
+        resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
     }
 }
 
 plugins {
-    kotlin("jvm") version "2.4.20"
+    kotlin("jvm") version "2.5.0"
     id("com.gradleup.shadow") version "9.6.1"
     id("xyz.jpenilla.run-paper") version "3.1.0"
 }
