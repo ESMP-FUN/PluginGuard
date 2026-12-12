@@ -35,13 +35,12 @@ version = "1.5.0"
 // sneaks in. dialog holds the setup menu, which needs the 1.21.7 API; it is
 // only ever created by name, on servers that have the Dialog API.
 //
-// ./gradlew build -PcheckApi=26.3.build.249-stable compiles both against
+// ./gradlew build -PcheckApi=26.4.build.64-alpha compiles both against
 // another Paper API instead, to see whether a new Minecraft version breaks
 // anything. Such a jar is only for that check, never for release.
 // ============================================================================
 val paper121 = "1.21.1-R0.1-SNAPSHOT"
-val paper263 = "26.3.build.249-stable"
-// TODO(26.4): no Paper 26.4 API is published yet. Run the -PcheckApi build against it once it is.
+val paper264 = "26.4.build.64-alpha"
 val checkApi = findProperty("checkApi") as String?
 
 val paperApi = mapOf(
@@ -123,7 +122,7 @@ val proguardSpigot: Configuration = configurations.create("proguardSpigot")
 
 dependencies {
     proguardSpigot("org.spigotmc:spigot-api:1.21.11-R0.1-SNAPSHOT") { isTransitive = false }
-    proguardLibraries("io.papermc.paper:paper-api:$paper263")
+    proguardLibraries("io.papermc.paper:paper-api:$paper264")
     netty.forEach { proguardLibraries(it) }
 }
 

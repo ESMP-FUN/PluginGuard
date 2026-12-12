@@ -53,7 +53,7 @@ Every blocked command gets exactly the reply a made-up command gets, so players 
 
 | | |
 | --- | --- |
-| **Minecraft** | 1.21.x up to 26.3, ready for 26.4 |
+| **Minecraft** | 1.21.x up to 26.4 |
 | **Java** | 21 for 1.21.x, 25 for 26.x |
 | **Best on** | Paper, Purpur, Pufferfish, Folia, Leaf and other Paper forks |
 | **Spigot / CraftBukkit** | Works. The server brand, plugin channels and query answer can't be hidden there |

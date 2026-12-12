@@ -8,10 +8,12 @@ All notable changes to PluginGuard will be documented in this file.
 - **One download for every Minecraft version.** `PluginGuard-<version>.jar` runs on 1.21.x and every 26.x version, on Java 21 or newer. The `-mc26` and `-mc263` jars are gone; servers on them are offered this one by the updater.
 
 ### Added
+- **Supports Minecraft 26.4.** Everything PluginGuard hides was looked over against 26.4 and works the same: the plugin list and version commands, the command list and suggestions players get, the server brand on the F3 screen, the plugin channel list, the server list answer and the query port.
 - **`/pluginguard setup`**, a short in-game tour of the main settings. Each answer works straight away. It opens as a menu on Paper 1.21.6 and newer, and in chat elsewhere. Staff with `pluginguard.setup` get a reminder when they join until they open it (`setup.reminder` in config.yml turns that off).
 - **The startup log says which Minecraft version and server kind PluginGuard found**, and whether it could hook in to hide the in-game brand and plugin channels.
 
 ### Fixed
+- **On Minecraft 26.4, blocked commands stay silent when you have turned off the reply to unknown commands.** 26.4 has no spigot.yml any more; that choice is now `send-command-parse-failure-message` in paper-global.yml, and PluginGuard follows it, so a blocked command still looks exactly like a made-up one.
 - **The setup tour window is wider**, so each explanation fits on fewer lines.
 - **The join reminder about `/pluginguard setup` only goes to staff who can run it** (it needs `pluginguard.reload` too).
 - **The tour and config.yml no longer say that /pl and then /ver sets off a warning.** That adds up to 4 points, one short of the default 5; it takes a third try like /about, or one honeypot command.

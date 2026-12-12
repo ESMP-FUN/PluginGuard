@@ -6,8 +6,7 @@ so this one step already protects you.
 ## Step 1 - Download it
 
 There is one download, `PluginGuard-<version>.jar`, for Minecraft 1.21.x up to
-26.3, and for 26.4 once it is out. The same file keeps working when you update
-Minecraft.
+26.4. The same file keeps working when you update Minecraft.
 
 ## Step 2 - Install it
 
@@ -19,7 +18,7 @@ The console says what PluginGuard found:
 
 ```
 [PG »] Hooked into 1 network listener(s) to hide the in-game server brand and plugin channels.
-[PG »] Running on Minecraft 26.3 (Paper). /pluginguard setup opens as a menu.
+[PG »] Running on Minecraft 26.4 (Paper). /pluginguard setup opens as a menu.
 [PG »] Hiding 5 plugins from players.
 ```
 

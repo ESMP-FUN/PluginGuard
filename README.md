@@ -17,8 +17,8 @@ installing, `/pluginguard setup` walks you through the main settings in game:
 
 ## Downloads
 
-One jar, `PluginGuard-<version>.jar`, for Minecraft 1.21.x up to 26.3, ready
-for 26.4. It runs on Java 21 or newer.
+One jar, `PluginGuard-<version>.jar`, for Minecraft 1.21.x up to 26.4. It runs
+on Java 21 or newer.
 
 Works on Paper, Purpur, Folia and other Paper forks. Spigot works too, without
 the brand, channel and query hiding.

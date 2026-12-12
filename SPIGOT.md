@@ -2,7 +2,7 @@
 [SIZE=7][B]PluginGuard[/B][/SIZE]
 [SIZE=4][COLOR=#888888]Stop players from seeing which plugins your server runs.[/COLOR][/SIZE]
 
-[SIZE=3][B]Minecraft 1.21.x - 26.3, ready for 26.4  |  Paper  |  Purpur  |  Folia  |  Spigot[/B][/SIZE]
+[SIZE=3][B]Minecraft 1.21.x - 26.4  |  Paper  |  Purpur  |  Folia  |  Spigot[/B][/SIZE]
 
 [IMG]https://raw.githubusercontent.com/ESMP-FUN/PluginGuard/main/docs/.gitbook/assets/hero.png[/IMG]
 [/CENTER]
@@ -48,7 +48,7 @@ Every blocked command gets exactly the reply a made-up command gets, so players 
 [/SPOILER]
 [SPOILER=Compatibility]
 [LIST]
-[*][B]Minecraft:[/B] 1.21.x up to 26.3, ready for 26.4
+[*][B]Minecraft:[/B] 1.21.x up to 26.4
 [*][B]Java:[/B] 21 for 1.21.x, 25 for 26.x
 [*][B]Best on:[/B] Paper, Purpur, Pufferfish, Folia, Leaf and other Paper forks
 [*][B]Spigot / CraftBukkit:[/B] works. The server brand, plugin channels and query answer can't be hidden there

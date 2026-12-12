@@ -49,11 +49,10 @@ class Messages(private val plugin: PluginGuard) {
 
     /** The exact reply the server gives to a command that does not exist. */
     fun unknownCommand(to: CommandSender, commandLine: String) {
-        val spigotText = spigotUnknownCommand()
         if (Platform.isPaper) {
-            if (spigotText?.isEmpty() != true) PaperChat.unknownCommand(to, commandLine)
+            if (paperRepliesToUnknownCommands()) PaperChat.unknownCommand(to, commandLine)
         } else {
-            val msg = spigotText ?: "Unknown command. Type \"/help\" for help."
+            val msg = spigotUnknownCommand() ?: "Unknown command. Type \"/help\" for help."
             if (msg.isNotEmpty()) to.sendMessage(ChatColor.translateAlternateColorCodes('&', msg))
         }
     }
@@ -70,9 +69,25 @@ class Messages(private val plugin: PluginGuard) {
         }
     }
 
-    // On Paper this text only decides whether anything is sent; an empty value means silence.
+    // Owners can silence the reply: an empty unknown-command in spigot.yml, or from 26.4 on (which
+    // has no spigot.yml) send-command-parse-failure-message in paper-global.yml.
+    private fun paperRepliesToUnknownCommands(): Boolean =
+        paperParseFailureSetting() ?: (spigotUnknownCommand()?.isEmpty() != true)
+
+    private fun paperParseFailureSetting(): Boolean? = try {
+        val global = Class.forName("io.papermc.paper.configuration.GlobalConfiguration").getMethod("get").invoke(null)
+        val messages = global.javaClass.getField("messages").get(global)
+        messages.javaClass.getField("sendCommandParseFailureMessage").getBoolean(messages)
+    } catch (_: Throwable) {
+        null
+    }
+
+    // Found by name, since the Paper 26.4 API dropped it, and on Server.Spigot itself: the server's
+    // own subclass is not public, so a method found on it can't be called.
     private fun spigotUnknownCommand(): String? = try {
-        plugin.server.spigot().spigotConfig.getString("messages.unknown-command")
+        val getter = org.bukkit.Server.Spigot::class.java.getMethod("getSpigotConfig")
+        val config = getter.invoke(plugin.server.spigot()) as YamlConfiguration
+        config.getString("messages.unknown-command")
     } catch (_: Throwable) {
         null
     }
