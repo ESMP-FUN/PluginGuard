@@ -2,7 +2,7 @@
 
 All notable changes to PluginGuard will be documented in this file.
 
-## [1.5.0] - unreleased
+## [1.5.0] - 2026-12-13
 
 ### Changed
 - **One download for every Minecraft version.** `PluginGuard-<version>.jar` runs on 1.21.x and every 26.x version, on Java 21 or newer. The `-mc26` and `-mc263` jars are gone; servers on them are offered this one by the updater.
@@ -51,7 +51,7 @@ Tested builds: Paper 1.21.11, 26.2 and 26.3.
   on the next restart), `restore` (roll back to the previous jar),
   `ignore <version>`, `unignore <version>`, and `status`. Controlled by the new
   `update` section in config.yml (`mode`: `off` / `check-only` / `notify` /
-  `download` / `auto-stage`; default `notify` — nothing is ever downloaded
+  `download` / `auto-stage`; default `notify`, so nothing is ever downloaded
   without opting in). Minecraft 26.x servers automatically follow the `-mc26`
   build line. Degrades to plain-text notices on Spigot where Adventure is absent.
 
@@ -111,7 +111,7 @@ Tested builds: Paper 1.21.11, 26.2 and 26.3.
     the event hot path stays cheap and Folia-safe.
   - Per-player state lives in a `ConcurrentHashMap` and is cleared on quit.
 - Honeypot commands. Admins can list fake commands in `honeypot-commands:` that
-  no legitimate user would ever type — a single honeypot hit weighs 5, so by
+  no legitimate user would ever type. A single honeypot hit weighs 5, so by
   default it triggers an alert immediately.
 - `/pluginguard status` now reports detection state, honeypot count, and file-log state.
 
@@ -133,7 +133,7 @@ Tested builds: Paper 1.21.11, 26.2 and 26.3.
   the whole snapshot atomically and concurrent event handlers on different Folia
   region threads always observe a consistent set of values without taking any lock.
 - Hot-path allocation reduced: `PlayerCommandPreprocessEvent` no longer
-  lowercases the entire message or splits on spaces — only the base command token
+  lowercases the entire message or splits on spaces; only the base command token
   is sliced out and lowercased. Saves work on every command a player types,
   proportional to message length.
 - README rewritten as proper UTF-8 (was UTF-16 with BOM).
