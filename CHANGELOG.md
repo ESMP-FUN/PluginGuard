@@ -2,6 +2,10 @@
 
 All notable changes to PluginGuard will be documented in this file.
 
+## [Unreleased]
+### Fixed
+- **On Spigot, `/version` with `hide-mode: fake-list` works again.** It threw an error there instead of showing the fake version.
+
 ## [1.5.0] - 2026-12-13
 
 ### Changed

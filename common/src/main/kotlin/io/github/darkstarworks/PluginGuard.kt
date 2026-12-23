@@ -59,6 +59,10 @@ class PluginGuard : JavaPlugin(), Listener {
 
     fun currentSettings(): Settings = settings
 
+    // Server.getMinecraftVersion() is Paper only.
+    private val minecraftVersion: String
+        get() = server.bukkitVersion.substringBefore('-').substringBefore(".build")
+
     /** Reads config.yml again; the setup tour calls this after each change. */
     fun applySettings() {
         settings = loadSettings()
@@ -80,7 +84,7 @@ class PluginGuard : JavaPlugin(), Listener {
         setupCommand = SetupCommand(this, SetupController(this, setupState))
         server.pluginManager.registerEvents(SetupReminderService(this, setupState), this)
         logger.info(
-            "Running on Minecraft ${server.bukkitVersion.substringBefore('-').substringBefore(".build")} (${ServerKind.name}). " +
+            "Running on Minecraft $minecraftVersion (${ServerKind.name}). " +
                 if (setupCommand.dialogTour != null) "/pluginguard setup opens as a menu." else "/pluginguard setup runs in chat."
         )
 
@@ -277,7 +281,7 @@ class PluginGuard : JavaPlugin(), Listener {
 
     private fun handleVersionCommand(player: Player, msg: String, s: Settings) {
         when (s.hideMode) {
-            "fake-list" -> messages.send(player, "fake-version", "brand" to s.fakeServerBrand, "version" to server.minecraftVersion)
+            "fake-list" -> messages.send(player, "fake-version", "brand" to s.fakeServerBrand, "version" to minecraftVersion)
             "empty" -> messages.send(player, "version-disabled")
             "permission-denied" -> messages.permissionDenied(player)
             else -> messages.unknownCommand(player, msg)
