@@ -35,12 +35,12 @@ version = "1.5.0"
 // sneaks in. dialog holds the setup menu, which needs the 1.21.7 API; it is
 // only ever created by name, on servers that have the Dialog API.
 //
-// ./gradlew build -PcheckApi=26.4.build.64-alpha compiles both against
+// ./gradlew build -PcheckApi=26.4.1.build.84-alpha compiles both against
 // another Paper API instead, to see whether a new Minecraft version breaks
 // anything. Such a jar is only for that check, never for release.
 // ============================================================================
 val paper121 = "1.21.1-R0.1-SNAPSHOT"
-val paper264 = "26.4.build.64-alpha"
+val paper264 = "26.4.1.build.84-alpha"
 val checkApi = findProperty("checkApi") as String?
 
 val paperApi = mapOf(
@@ -48,7 +48,7 @@ val paperApi = mapOf(
     ":dialog" to (checkApi ?: "1.21.7-R0.1-SNAPSHOT"),
 )
 
-val pluginPulse = "com.github.ESMP-FUN.PluginPulse:pluginpulse-core:v0.9.0"
+val pluginPulse = "com.github.ESMP-FUN.PluginPulse:pluginpulse-core:v0.13.0"
 // The server ships Netty (4.1 on 1.21.x, 4.2 on 26.x); only API common to both is used.
 val netty = listOf("io.netty:netty-transport:4.1.101.Final", "io.netty:netty-common:4.1.101.Final")
 

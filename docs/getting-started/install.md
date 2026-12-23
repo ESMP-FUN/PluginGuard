@@ -6,7 +6,7 @@ so this one step already protects you.
 ## Step 1 - Download it
 
 There is one download, `PluginGuard-<version>.jar`, for Minecraft 1.21.x up to
-26.4. The same file keeps working when you update Minecraft.
+26.4.1. The same file keeps working when you update Minecraft.
 
 ## Step 2 - Install it
 

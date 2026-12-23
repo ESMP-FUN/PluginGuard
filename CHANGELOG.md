@@ -9,6 +9,10 @@ All notable changes to PluginGuard will be documented in this file.
 - **A warning only lists the commands that counted towards it**, not ones the player typed long before.
 - **The backup place to look for updates is right again.** When Modrinth can't be reached, PluginGuard looked at an old GitHub page that stopped at 1.3.0.
 
+### Changed
+- **Supports Minecraft 26.4.1.**
+- **Fewer update checks.** A restart or reload reuses the last answer, and a site that doesn't answer is asked less and less often.
+
 ## [1.5.0] - 2026-12-13
 
 ### Changed

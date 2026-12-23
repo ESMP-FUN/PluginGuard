@@ -27,7 +27,7 @@ can't tell what was hidden.
 | | |
 | --- | --- |
 | Server software | **Paper**, **Purpur**, **Folia** or another Paper fork. **Spigot** works too, see below |
-| Minecraft version | **1.21.x** up to **26.4**. One download for all of them |
+| Minecraft version | **1.21.x** up to **26.4.1**. One download for all of them |
 | Java | **21** for 1.21.x, **25** for 26.x |
 
 {% hint style="info" %}
