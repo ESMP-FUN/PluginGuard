@@ -202,7 +202,7 @@ class PluginGuard : JavaPlugin(), Listener {
             // players hit permission walls all the time.
             s.blockUnknownCommands -> {
                 val cmd = server.getPluginCommand(baseCommand)
-                if (cmd != null && cmd.plugin != this && !cmd.testPermissionSilent(player)) {
+                if (cmd != null && !cmd.testPermissionSilent(player)) {
                     event.isCancelled = true
                     messages.unknownCommand(player, msg)
                 }
