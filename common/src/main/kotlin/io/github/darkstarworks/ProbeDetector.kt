@@ -23,12 +23,11 @@ class ProbeDetector(private val plugin: PluginGuard) {
 
     enum class Category(val weight: Int) { HIGH(3), MEDIUM(2), LOW(1), HONEYPOT(5) }
 
-    private data class Hit(val timestampMs: Long, val weight: Int)
+    private data class Hit(val timestampMs: Long, val weight: Int, val label: String)
 
     private class Tracker {
         val hits: ArrayDeque<Hit> = ArrayDeque()
         var lastAlertMs: Long = 0L
-        val recentLabels: ArrayDeque<String> = ArrayDeque()
     }
 
     private val trackers = ConcurrentHashMap<UUID, Tracker>()
@@ -75,16 +74,14 @@ class ProbeDetector(private val plugin: PluginGuard) {
             while (tracker.hits.isNotEmpty() && tracker.hits.peekFirst().timestampMs < cutoff) {
                 tracker.hits.pollFirst()
             }
-            tracker.hits.addLast(Hit(now, category.weight))
-            tracker.recentLabels.addLast(label)
-            while (tracker.recentLabels.size > 6) tracker.recentLabels.pollFirst()
+            tracker.hits.addLast(Hit(now, category.weight, label))
 
             val total = tracker.hits.sumOf { it.weight }
             val fire = total >= s.detectionScoreThreshold &&
                 (tracker.lastAlertMs == 0L || now - tracker.lastAlertMs >= cooldownMs)
             if (fire) {
                 tracker.lastAlertMs = now
-                labelsSnapshot = tracker.recentLabels.toList()
+                labelsSnapshot = tracker.hits.toList().takeLast(6).map { it.label }
                 ageSec = ((now - (tracker.hits.peekFirst()?.timestampMs ?: now)) / 1000L).toInt()
             }
             total to fire
