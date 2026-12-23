@@ -3,7 +3,7 @@
 #
 # Modrinth is the primary source; GitHub Releases is the fallback.
 modrinth: pluginguard
-github: darkstarworks/PluginGuard
+github: ESMP-FUN/PluginGuard
 
 permission: pluginguard.reload
 command-root: /pluginguard

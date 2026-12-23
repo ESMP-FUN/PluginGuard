@@ -7,6 +7,7 @@ All notable changes to PluginGuard will be documented in this file.
 - **On Spigot, `/version` with `hide-mode: fake-list` works again.** It threw an error there instead of showing the fake version.
 - **PluginGuard no longer gives itself away on Spigot.** A player without permission who types `/pluginguard` now gets "Unknown command", like for every other plugin (`block-unknown-commands`).
 - **A warning only lists the commands that counted towards it**, not ones the player typed long before.
+- **The backup place to look for updates is right again.** When Modrinth can't be reached, PluginGuard looked at an old GitHub page that stopped at 1.3.0.
 
 ## [1.5.0] - 2026-12-13
 
