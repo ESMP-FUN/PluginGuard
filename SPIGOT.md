@@ -62,7 +62,8 @@ Operators have all of them.
 [/LIST]
 
 [CENTER]
-[URL=https://github.com/ESMP-FUN/PluginGuard/tree/main/docs]Guide[/URL]  |  [URL=https://github.com/ESMP-FUN/PluginGuard]Source and issues[/URL]  |  [URL=https://ko-fi.com/darkstarworks]Donate[/URL]
+[URL='https://github.com/ESMP-FUN/PluginGuard/tree/main/docs']Guide[/URL]  |  [URL='https://github.com/ESMP-FUN/PluginGuard']Source and issues[/URL]  |  [URL='https://ko-fi.com/darkstarworks']Donate[/URL]
 
-Fighting dupers too? Get [URL=https://www.spigotmc.org/resources/better-anti-dupe.135719/]Better Anti-Dupe[/URL].
+Fighting dupers too? Get [B]Better Anti-Dupe [I]Plus[/I][/B]
+[URL='https://esmp.fun/plugins'][IMG]https://raw.githubusercontent.com/ESMP-FUN/BetterAntiDupe/refs/heads/master/brand/bad-plus-strip-1280x180.png[/IMG] [/URL]
 [/CENTER]

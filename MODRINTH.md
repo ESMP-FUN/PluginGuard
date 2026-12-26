@@ -57,4 +57,5 @@ Operators have all of them.
 
 [Guide](https://github.com/ESMP-FUN/PluginGuard/tree/main/docs) | [Source and issues](https://github.com/ESMP-FUN/PluginGuard) | [Donate](https://ko-fi.com/darkstarworks)
 
-Fighting dupers too? Get [Better Anti-Dupe](https://modrinth.com/plugin/better-anti-dupe).
+Fighting dupers too? Get **Better Anti-Dupe _Plus_**
+[![Better Anti-Dupe Plus: everyone's items stack in shared chests, and items from before the install are covered too](https://raw.githubusercontent.com/ESMP-FUN/BetterAntiDupe/refs/heads/master/brand/bad-plus-strip-1280x180.png)](https://esmp.fun/plugins)
