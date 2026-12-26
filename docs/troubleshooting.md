@@ -4,28 +4,22 @@
 
 <summary>A player can't use a command they should have</summary>
 
-It is probably in `common-plugin-commands`, or `aggressive-mode` or
-`allowed-commands-only` is on. `/pluginguard test <command>` shows what they get.
+Run `/pluginguard test <command>` to see what they get. Then, in `config.yml`:
 
-* Remove the command from `common-plugin-commands`, or
-* With `aggressive-mode`, give the player `<command>.use`, like `home.use`, or
+* Remove it from `common-plugin-commands`
 * With `allowed-commands-only`, add it to `allowed-commands`
+* With `aggressive-mode`, give the player `<command>.use`, like `home.use`
 
-Then run `/pluginguard reload`.
+Run `/pluginguard reload` afterwards.
 
 </details>
 
 <details>
 
-<summary>A client mod stopped working (WorldEdit CUI and similar)</summary>
+<summary>A client mod stopped working</summary>
 
-`hide-plugin-channels` hides the channel the mod needs. Add it to
-`allowed-plugin-channels`, then have the player rejoin:
-
-```yaml
-allowed-plugin-channels:
-  - "worldedit:cui"
-```
+Add its channel to `allowed-plugin-channels`, like `worldedit:cui`, reload, then
+have the player rejoin.
 
 </details>
 
@@ -33,8 +27,7 @@ allowed-plugin-channels:
 
 <summary>I still see the real plugin list</summary>
 
-You have `pluginguard.bypass`, which operators get by default. Test with an
-account that is not an operator.
+Operators have the bypass. Test with an account that is not an operator.
 
 </details>
 
@@ -42,10 +35,9 @@ account that is not an operator.
 
 <summary>The F3 screen still shows Paper</summary>
 
-* Check `hide-server-brand: true`
-* Rejoin. The name is sent when you join, so a change shows only after that
-* Look in the console at startup for "Can't hide the in-game server brand". Your
-  server version may not support it yet. Please report it with the version.
+* Check `hide-server-brand: true`, then rejoin
+* Look in the console for "Can't hide the in-game server brand". If it is there,
+  please report it with your server version
 * On Spigot this can't be hidden
 
 </details>
@@ -54,10 +46,8 @@ account that is not an operator.
 
 <summary>A player typed /pl and /ver but no warning came</summary>
 
-That is 4 points, and the default `score-threshold` is 5. A third try, like
-`/about`, or one honeypot command sets it off. Lower `score-threshold` to 4 or
-3 if you want warnings sooner. Also check the player has no
-`pluginguard.bypass`: operators have it, and are never counted.
+That is 4 points, and a warning needs 5. Lower `score-threshold` to get it
+sooner. Operators are never counted.
 
 </details>
 
@@ -66,7 +56,7 @@ That is 4 points, and the default `score-threshold` is 5. A third try, like
 <summary>Staff get too many warnings</summary>
 
 Raise `score-threshold` or `alert-cooldown-seconds`, or remove commands your
-players use legitimately from `common-plugin-commands`.
+players use from `common-plugin-commands`.
 
 </details>
 
@@ -74,9 +64,7 @@ players use legitimately from `common-plugin-commands`.
 
 <summary>Discord warnings don't arrive</summary>
 
-Run `/pluginguard test-discord` to see why. The console says it too. "must start with https://" means the URL was pasted
-wrong. "Discord refused the warning (HTTP 404)" means the webhook was deleted in Discord; make a new
-one.
+Run `/pluginguard test-discord`. It says what is wrong.
 
 </details>
 
@@ -84,8 +72,6 @@ one.
 
 <summary>The setup tour shows in chat, not in a window</summary>
 
-The window needs Paper 1.21.7 or newer. On Spigot and older Paper versions the
-same questions come in chat, with buttons to click. The console says which one
-your server gets at startup.
+The window needs Paper 1.21.7 or newer.
 
 </details>

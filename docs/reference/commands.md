@@ -2,31 +2,32 @@
 
 ## Commands
 
-All need `pluginguard.reload` (operators by default). `/pg` works as a short form.
+All need `pluginguard.reload`. `/pg` works too.
 
 | Command | What it does |
 | --- | --- |
 | `/pluginguard` | Lists the commands |
-| `/pluginguard reload` | Loads your changes to `config.yml` and `messages.yml` |
-| `/pluginguard status` | Shows what is being hidden right now |
-| `/pluginguard setup` | A short tour of the main settings, in game. Each answer works straight away |
+| `/pluginguard setup` | Asks about the main settings, in game |
 | `/pluginguard setup continue` | Carries on a paused tour |
-| `/pluginguard test <command>` | Shows what a player without extra permissions gets for a command, and how many points it adds |
-| `/pluginguard test-discord` | Sends a test message to your Discord channel |
-| `/pluginguard history` | The latest attempts to find your plugins, since the server started |
-| `/pluginguard history <player>` | The same for one player, with their points right now |
-| `/pluginguard update`, `/pluginguard update check` | Checks for a new version |
-| `/pluginguard update download` | Downloads it. It installs on the next restart |
-| `/pluginguard update restore` | Goes back to the version before the last update |
-| `/pluginguard update ignore <version>` | Stops reminding you about that version |
-| `/pluginguard update unignore <version>` | Undoes the above |
+| `/pluginguard status` | Shows what is hidden |
+| `/pluginguard test <command>` | Shows what players get for a command |
+| `/pluginguard test-discord` | Sends a test message to Discord |
+| `/pluginguard history [player]` | Shows recent attempts |
+| `/pluginguard reload` | Loads your changes |
+| `/pluginguard update` | Checks for a new version |
+| `/pluginguard update download` | Downloads it for the next restart |
+| `/pluginguard update restore` | Goes back to the version before |
+| `/pluginguard update ignore <version>` | Stops reminding you about a version |
+| `/pluginguard update unignore <version>` | Reminds you again |
 | `/pluginguard update status` | Shows the last update check |
 
 ## Permissions
 
-| Permission | Default | What it does |
-| --- | --- | --- |
-| `pluginguard.bypass` | op | Sees the real server, never counted as snooping |
-| `pluginguard.reload` | op | Uses `/pluginguard`. Includes `pluginguard.setup` |
-| `pluginguard.setup` | op | Uses `/pluginguard setup` and gets its reminder on join. Also needs `pluginguard.reload` |
-| `pluginguard.alerts` | op | Gets snooping warnings in chat |
+Operators have all of them.
+
+| Permission | What it gives |
+| --- | --- |
+| `pluginguard.bypass` | See the real server, never counted |
+| `pluginguard.alerts` | Get warnings in chat |
+| `pluginguard.reload` | Use `/pluginguard`. Includes `pluginguard.setup` |
+| `pluginguard.setup` | Use the setup tour and get its reminder, together with `pluginguard.reload` |

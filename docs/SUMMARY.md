@@ -19,10 +19,6 @@
 * [Catch players who go looking](catching-probers.md)
 * [Honeypots, Discord and kicks](guides/act-on-warnings.md)
 
-## Last steps
-
-* [Settings the tour doesn't ask about](getting-started/more-settings.md)
-
 ## Reference
 
 * [Settings (config.yml)](reference/settings.md)

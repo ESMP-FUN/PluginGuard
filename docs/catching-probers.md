@@ -1,48 +1,27 @@
 # Catch players who go looking
 
-PluginGuard counts it when a player tries a hidden command, and warns your
-staff when someone clearly goes looking. It is on from the start.
+On from the start. When a player clearly goes looking for your plugins, the
+console and online staff with `pluginguard.alerts` get a warning.
 
 ## Step 1 - See a warning
 
-Here a player typed `/pl`, `/ver` and `/about` within a few seconds:
-
 <figure><img src=".gitbook/assets/alert-chat.png" alt="Three Unknown or incomplete command replies, then: [PluginGuard] BSTester looks like they are searching for your plugins (score 6 in 4 seconds): /pl, /ver, /about"><figcaption></figcaption></figure>
 
-The player only ever saw "Unknown command". The gold line goes to staff:
+The player only saw "Unknown command".
 
-* online players with `pluginguard.alerts` (operators by default);
-* the console, always:
-
-```
-[PG »] BSTester looks like they are searching for your plugins (score 6 in 4 seconds): /pl, /ver, /about
-```
-
-It names the player, their points, how fast they got there, and what they typed.
-
-## Step 2 - Understand the points
-
-Each try adds points:
+## Step 2 - Know the points
 
 | Points | For |
 | --- | --- |
-| 5 | A honeypot command (next page) |
-| 3 | `/bukkit:...`, `/minecraft:...`, `/essentials:home` style commands, `/icanhasbukkit` |
+| 5 | A honeypot command |
+| 3 | `/bukkit:...`, `/minecraft:...`, `/essentials:home` and the like, `/icanhasbukkit` |
 | 2 | `/pl`, `/plugins`, `/ver`, `/version`, `/about` |
-| 1 | One of the `common-plugin-commands`, like `/lp` |
-| 1 to 3 | Asking the server for hidden commands through TAB (Paper only) |
+| 1 | A popular plugin command, like `/lp` |
+| 1 to 3 | Asking for hidden commands through TAB (Paper only) |
 
-Once a player reaches `score-threshold` points within `window-seconds`, staff
-are warned. With the defaults, 5 points within 60 seconds, `/pl` and `/ver`
-alone (4 points) stay quiet; a third try like `/about`, or one honeypot
-command, sets it off.
-
-`/help` and `/?` never count, because ordinary players type them all the time.
-Players with `pluginguard.bypass` are never counted.
-
-The normal game never asks the server for command names through TAB, so those
-points only go to modified games. Players joining with a Minecraft version older
-than 1.13 can get them too: set `count-tab-requests: false` if that happens.
+5 points within 60 seconds is a warning: `/pl`, `/ver` and `/about`, or one
+honeypot. Plain `/help` never counts, and neither do players with
+`pluginguard.bypass`.
 
 ## Step 3 - Tune it
 
@@ -54,19 +33,16 @@ logging:
     alert-cooldown-seconds: 300
 ```
 
-* **Too many warnings?** Raise `score-threshold`, or take commands your players
-  use from `common-plugin-commands`.
-* **Want them sooner?** Lower it. 3 warns on `/pl` plus any other try.
-* `alert-cooldown-seconds` is how long the same player stays quiet after a
-  warning. 300 is 5 minutes. Rejoining doesn't reset it.
-
-Run `/pluginguard reload` after a change.
+* **Too many warnings?** Raise `score-threshold`.
+* **Want them sooner?** Lower it.
+* **Same player again?** They stay quiet for `alert-cooldown-seconds`, here 5
+  minutes, even after rejoining.
+* **Players on Minecraft older than 1.13?** Set `count-tab-requests: false`, or
+  TAB gives them points.
 
 ## Step 4 - Look back
 
-`/pluginguard history` lists the latest attempts of everyone, and
-`/pluginguard history <player>` those of one player with their points right now.
-The list starts empty after a server restart. For a permanent record, see
-[Keep a record](guides/act-on-warnings.md).
+`/pluginguard history` lists the latest tries, and `/pluginguard history <player>`
+one player's tries and points. It starts empty after a restart.
 
 Next: [Honeypots, Discord and kicks](guides/act-on-warnings.md).

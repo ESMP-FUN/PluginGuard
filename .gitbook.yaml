@@ -3,3 +3,6 @@ root: ./docs/
 structure:
   readme: README.md
   summary: SUMMARY.md
+
+redirects:
+  getting-started/more-settings: reference/settings.md

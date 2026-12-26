@@ -1,18 +1,14 @@
 # Messages (messages.yml)
 
-Change any text PluginGuard shows in `plugins/PluginGuard/messages.yml`, then
-run `/pluginguard reload`.
+All in `plugins/PluginGuard/messages.yml`. Run `/pluginguard reload` after a
+change.
 
-* Colours use `&` codes: `&a` green, `&c` red, `&e` yellow, `&6` gold, `&7` gray, `&f` white
-* Words in `{curly brackets}` are filled in for you. Keep them as they are
-* A key missing from your file uses the built-in text
-* `""` stops that message from showing
+* Colours are `&a` green, `&c` red, `&e` yellow, `&6` gold, `&7` gray, `&f` white
+* Keep words in `{curly brackets}`, PluginGuard fills them in
+* `""` stops a message from showing
 
-{% hint style="info" %}
-Two replies are not in the file on purpose: "Unknown or incomplete command" and
-the "no permission" message. PluginGuard copies them from your server so they
-match exactly. On Paper, change the server's own text and PluginGuard follows.
-{% endhint %}
+"Unknown command" and "no permission" are copied from your server, so they are
+not in the file.
 
 | Key | Shown | Fills in |
 | --- | --- | --- |

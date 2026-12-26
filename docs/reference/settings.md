@@ -1,7 +1,7 @@
 # Settings (config.yml)
 
-Every setting in `plugins/PluginGuard/config.yml`. Run `/pluginguard reload`
-after a change.
+All in `plugins/PluginGuard/config.yml`. Run `/pluginguard reload` after a
+change.
 
 <details>
 
@@ -9,7 +9,7 @@ after a change.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `hide-mode` | `unknown-command` | What hidden commands answer: `unknown-command`, `empty`, `fake-list` or `permission-denied`. See [Choose what players see](../getting-started/what-players-see.md) |
+| `hide-mode` | `unknown-command` | What hidden commands answer: `unknown-command`, `empty`, `fake-list` or `permission-denied`. |
 | `fake-plugins` | 4 names | The names `/plugins` shows with `fake-list` |
 | `bypass-permission` | `pluginguard.bypass` | Players with this see the real server |
 
@@ -23,15 +23,15 @@ after a change.
 | --- | --- | --- |
 | `protected-commands` | `pl`, `plugins`, `ver`, `version`, `?`, `help`, `about`, `icanhasbukkit` | Answer with `hide-mode` |
 | `block-bukkit-commands` | `true` | Blocks every `/bukkit:...` and `/minecraft:...` command, except `/minecraft:trigger` for datapack menus |
-| `block-namespaced-commands` | `true` | Blocks commands with a plugin name in front, like `/essentials:home` |
+| `block-namespaced-commands` | `true` | Blocks `/essentials:home` and the like |
 | `redirect-bukkit-commands` | `false` | `/bukkit:plugins` and `/minecraft:help` answer with `hide-mode` instead of "Unknown command" |
 | `hide-tab-completion` | `true` | Takes hidden commands out of TAB, and blocks suggestions after them |
-| `block-unknown-commands` | `true` | A plugin command the player isn't allowed to use answers "Unknown command" instead of "no permission" |
+| `block-unknown-commands` | `true` | Answers "Unknown command" instead of "no permission" |
 | `common-plugin-commands` | 19 commands | Popular plugin commands players try, like `/lp` and `/we` |
 | `block-common-plugin-commands` | `true` | Blocks the list above |
 | `allowed-commands-only` | `false` | Players can only use the commands in `allowed-commands` |
 | `allowed-commands` | `msg`, `me`, `trigger` | The commands players may use while that is on |
-| `aggressive-mode` | `false` | Hides every plugin command unless the player has `<command>.use`, like `home.use`. Not used while `allowed-commands-only` is on |
+| `aggressive-mode` | `false` | Hides plugin commands unless the player has `<command>.use`. Not used with `allowed-commands-only` |
 
 </details>
 
@@ -41,10 +41,10 @@ after a change.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `hide-server-brand` | `true` | Shows `fake-server-brand` on F3, to server list websites and scanners, and in the query answer. Paper only |
-| `fake-server-brand` | `vanilla` | The brand to show. The server list shows your Minecraft version with it, or only the version for `vanilla` |
-| `hide-plugin-channels` | `true` | Empties the list of plugin channels players' games get on join. Paper only |
-| `allowed-plugin-channels` | empty | Channels to keep, like `worldedit:cui` for the WorldEdit CUI mod |
+| `hide-server-brand` | `true` | Shows `fake-server-brand` instead of your server software. Paper only |
+| `fake-server-brand` | `vanilla` | The name to show |
+| `hide-plugin-channels` | `true` | Hides the plugin channels from players' games. Paper only |
+| `allowed-plugin-channels` | empty | Channels client mods need, like `worldedit:cui` |
 
 The plugin list in the query answer (`enable-query` in `server.properties`) is
 always emptied.
@@ -61,14 +61,14 @@ always emptied.
 | `log-max-size-mb` | `5` | Size at which `probes.log` moves to `probes.old.log`. `0` never |
 | `log-individual-probes` | `false` | Writes every attempt to the console |
 | `detection.enabled` | `true` | Turns warnings on or off |
-| `detection.score-threshold` | `5` | Points that cause a warning. `/pl` is 2, `/bukkit:plugins` 3, a honeypot 5 |
+| `detection.score-threshold` | `5` | Points that cause a warning |
 | `detection.window-seconds` | `60` | How long points count |
 | `detection.alert-cooldown-seconds` | `300` | Wait before the same player can cause another warning |
-| `detection.count-tab-requests` | `true` | Counts modified games that ask for hidden commands through TAB. Paper only |
+| `detection.count-tab-requests` | `true` | Counts asking for hidden commands through TAB. Paper only |
 | `detection.notify-permission` | `pluginguard.alerts` | Who gets warnings in chat |
 | `detection.alert-commands` | empty | Console commands to run on a warning. `%player%`, `%uuid%`, `%score%` |
 | `detection.discord-webhook` | empty | Discord webhook URL for warnings |
-| `honeypot-commands` | `opme`, `forceop`, `getop`, `plugindump` | Made-up commands that cause a warning on first use |
+| `honeypot-commands` | `opme`, `forceop`, `getop`, `plugindump` | Made-up commands that warn on the first try |
 
 </details>
 
@@ -89,6 +89,6 @@ always emptied.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `reminder` | `true` | Reminds staff with `pluginguard.setup` about `/pluginguard setup` when they join, at most once a week and three times in all, and once more a week after stopping the tour early |
+| `reminder` | `true` | Reminds staff about the setup tour when they join |
 
 </details>
