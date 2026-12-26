@@ -5,6 +5,9 @@ The format follows [Common Changelog](https://common-changelog.org/) (with an Un
 
 ## [Unreleased]
 
+### Changed
+- Shorten the explanations in `config.yml` on new installs.
+
 ## [1.6.0] - 2026-12-26
 
 *Closes a leak that gave hidden commands away on Spigot, and lets you allow only the commands you list.*

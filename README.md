@@ -4,37 +4,28 @@ Hide which plugins your Minecraft server runs, and find out who goes looking.
 
 <img width="640" alt="A player typed /pl, /ver and /about. Each answers Unknown command, and staff get a PluginGuard warning" src="docs/.gitbook/assets/hero.png" />
 
-PluginGuard blocks `/plugins`, `/version`, namespaced commands like
-`/essentials:home`, TAB probing, the server brand, plugin channels and the query
-answer. Every blocked command gets the same reply a made-up command gets, so
-players can't tell what was hidden. Staff are warned in chat or Discord when
-someone probes.
+- Hides `/plugins`, `/version`, `/essentials:home` and the like, also in TAB
+- Hides the server software and plugin channels (Paper only)
+- Makes blocked commands look exactly like a typo
+- Warns staff in chat and on Discord when someone goes looking
 
-**[Read the guide](docs/README.md)** to install and set it up. After
-installing, `/pluginguard setup` walks you through the main settings in game:
+**[Read the guide](docs/README.md)**, or run `/pluginguard setup` in game.
 
-<img width="440" alt="A question from the setup tour: What should /plugins answer?" src="docs/.gitbook/assets/tour-hide-mode.png" />
+## Download
 
-## Downloads
+[Modrinth](https://modrinth.com/plugin/pluginguard) or
+[GitHub Releases](https://github.com/ESMP-FUN/PluginGuard/releases)
 
-One jar, `PluginGuard-<version>.jar`, for Minecraft 1.21.x up to 26.4.1. It runs
-on Java 21 or newer.
+One jar for Minecraft 1.21.x to 26.4.1, on Paper, Purpur, Folia and Spigot.
 
-Works on Paper, Purpur, Folia and other Paper forks. Spigot works too, without
-the brand, channel and query hiding.
-
-Get it from [Modrinth](https://modrinth.com/plugin/pluginguard) or
-[GitHub Releases](https://github.com/ESMP-FUN/PluginGuard/releases).
-
-## Building
+## Build
 
 ```
 ./gradlew build
 ```
 
-Needs JDK 25 and JDK 21 installed (21 for ProGuard's view of the Java library).
-The jar lands in `build/libs/`. `./gradlew runServer -PrunMc=1.21.11` boots it on
-another Minecraft version in `../test-servers/`.
+Needs JDK 25 and JDK 21. The jar lands in `build/libs/`.
+`./gradlew runServer -PrunMc=1.21.11` starts a test server on that version.
 
 ## Support
 
