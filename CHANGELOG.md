@@ -5,47 +5,40 @@ The format follows [Common Changelog](https://common-changelog.org/) (with an Un
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-26
+
+*Closes a leak that gave hidden commands away on Spigot, and lets you allow only the commands you list.*
+
 ### Changed
-- Replace the default honeypots `staffchat`, `adminchat` and `modchat` with `forceop`, `getop` and `plugindump`, and leave existing `config.yml` files as they are.
-- Refresh every player's TAB list after `/pluginguard reload` or a setup tour answer, without a rejoin.
-- Answer `/bukkit:plugins` and `/minecraft:help` with "Unknown command" unless `redirect-bukkit-commands` is on, whatever `hide-mode` says.
-- Show your Minecraft version in the server list, behind `fake-server-brand` or on its own for `vanilla`.
-- Count `/bukkit:help` and `/minecraft:help` as 3 points, and keep plain `/help` free.
-- Let `/minecraft:trigger` through, so datapack menus work while `block-bukkit-commands` is on.
-- Name Paper in the fake `/version` answer when `fake-server-brand` is `vanilla`, since plain Minecraft has no plugins.
-- Start the setup tour with the `/plugins` answer and end it with aggressive mode.
-- Remind whoever stops the setup tour early once, a week later.
-- Let a command's `.use` permission also allow its other names in aggressive mode, so `msg.use` covers `/m`.
+- Use `opme`, `forceop`, `getop` and `plugindump` as the honeypots on new installs.
+- Answer `/bukkit:plugins` with "Unknown command" unless `redirect-bukkit-commands` is on.
+- Allow `/minecraft:trigger`, so datapack menus work.
+- Show your Minecraft version in the server list, so players on another version see they can't join.
+- Name Paper instead of vanilla in the fake `/version` answer.
+- Start the setup tour with the `/plugins` answer, and remind whoever stops early once, a week later.
+- Refresh TAB and the update settings on `/pluginguard reload`.
+- Allow a command's other names with its `.use` permission in aggressive mode.
 
 ### Added
-- Add `allowed-commands-only`, which lets players use only the commands you list and answers "Unknown command" to the rest.
-- Add `/pluginguard test <command>` to see what a normal player gets for a command and how many points it adds.
-- Add `/pluginguard test-discord` to send a test message to your Discord channel.
-- Add `/pluginguard history` to see the latest snooping attempts and a player's current points.
-- Count modified games that ask a Paper server for hidden commands through TAB, which `count-tab-requests` turns off.
-- Warn in the console when a honeypot is a real command on your server.
-- Show the four `block-` settings in `/pluginguard status`.
+- Add `allowed-commands-only` to let players use only the commands you list.
+- Add `/pluginguard test <command>` to see what players get for a command.
+- Add `/pluginguard test-discord` to check your Discord warnings.
+- Add `/pluginguard history` to see recent snooping attempts.
+- Count modified games that look for hidden commands through TAB on Paper.
+- Warn in the console when a honeypot is a real command.
 
 ### Fixed
-- Answer hidden commands on Spigot exactly like made-up ones, so players can no longer tell them apart.
-- Hide plugin channels on Minecraft 1.21.1, where `hide-plugin-channels` did nothing.
-- Stop modified games from asking a Paper server for hidden command names through TAB.
-- Hide commands that plugins register without listing them in their `plugin.yml` in aggressive mode.
-- Keep honeypot commands out of TAB when a plugin on the server has a command with the same name.
-- Keep a player's points and warning wait time when they leave and rejoin.
-- Keep edits to `config.yml` that were not reloaded yet when the setup tour saves an answer.
-- Show players on a different Minecraft version that they can't join, and which version your server runs.
-- Apply changed `update` settings on `/pluginguard reload` instead of after a restart.
-- Give the matching answer to `/bukkit:version` and `/bukkit:help` with `redirect-bukkit-commands` on, not the plugin list.
-- Use the same "Unknown command" text as the server when another plugin changes that text on Paper.
-- Show in `/pluginguard status` when the server brand and plugin channels can't be hidden on your server.
-- Send nothing, instead of an empty line, for a message set to `""`, and allow colours in `status-on` and `status-off`.
-- Accept a slash or spaces around names in every command list, and follow `hide-mode: permission-denied` for commands you added to `protected-commands`.
-- Skip an alert command with `%player%` when the name has unusual characters, so it can never hit another player.
-- Keep other plugins that need Kotlin from picking up the trimmed copy inside PluginGuard.
-- Stop setup menu buttons for somebody who lost the permission, and keep progress and reminders right when several staff members use the tour.
-- Continue the setup tour where you left off after closing it with Escape, and say which answers need a rejoin.
-- Warn about an incomplete `discord-webhook` when settings load, and say when Discord itself is the problem.
+- Make hidden commands on Spigot look exactly like made-up ones.
+- Hide plugin channels on Minecraft 1.21.1.
+- Keep hidden commands and honeypots out of TAB, also for modified games on Paper.
+- Hide every plugin command in aggressive mode, also unlisted ones.
+- Keep a player's points when they rejoin.
+- Keep `config.yml` edits you haven't reloaded yet when the setup tour saves an answer.
+- Skip alert commands for names that could hit another player.
+- Accept slashes and spaces in command lists, and send nothing for a message set to `""`.
+- Show in `/pluginguard status` when hiding the brand or channels doesn't work on your server.
+- Say clearly what is wrong when a Discord warning fails.
+- Stop clashes with other plugins that use Kotlin.
 
 ## [1.5.1] - 2026-12-23
 

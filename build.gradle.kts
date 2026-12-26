@@ -24,7 +24,7 @@ plugins {
 }
 
 group = "io.github.darkstarworks"
-version = "1.5.1"
+version = "1.6.0"
 
 // ============================================================================
 // One jar for every supported Minecraft version (1.21 and newer, Paper,
