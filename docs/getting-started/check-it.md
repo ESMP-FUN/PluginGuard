@@ -46,4 +46,13 @@ With LuckPerms, `/lp user <name> permission set pluginguard.bypass false` makes
 even an operator see what players see. Set it back to `true` afterwards.
 {% endhint %}
 
+To check one command without leaving the bypass, run `/pluginguard test` with it:
+
+```
+/pluginguard test essentials:home
+```
+
+It shows what a player without extra permissions gets, whether TAB shows the
+command, and how many points it adds.
+
 Next: [Choose what players see](what-players-see.md).

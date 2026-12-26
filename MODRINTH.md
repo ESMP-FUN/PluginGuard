@@ -33,10 +33,12 @@ Every blocked command gets exactly the reply a made-up command gets, so players 
 - **Fake plugin list.** Make a heavily modded server look like plain Paper with a couple of harmless extras.
 - **Blocks popular plugin commands.** `/essentials`, `/lp`, `/we`, `/co`, `/mv`, `/dynmap` and more all answer "Unknown command".
 - **Fake server brand.** Show `vanilla`, or anything you like, on the F3 screen and to server list websites.
+- **Allowed commands only.** List what players may use. Everything else answers "Unknown command".
 - **Aggressive mode.** Hide *every* plugin command unless a player has permission for it.
 - **Warns your staff.** Notices when someone goes looking and tells staff in game. Normal `/help` use is ignored.
 - **Discord warnings and automatic kicks.** Get every warning in a Discord channel, and kick or ban probers automatically.
 - **Honeypot commands.** Made-up commands no normal player would type. One use and you know who is snooping.
+- **Test and look back.** `/pluginguard test` shows what players get for a command, `/pluginguard history` who has been snooping.
 - **Staff bypass.** Staff see the real server and are never counted.
 - **Every message editable** in `messages.yml`.
 - **Instant reload.** Run `/pluginguard reload`, no restart.
@@ -81,6 +83,9 @@ That's it, everything is on by default. Join as an operator and run `/pluginguar
 | `/pluginguard reload` | Loads your changes to the config and messages |
 | `/pluginguard status` | Shows what is being hidden right now |
 | `/pluginguard setup` | A short tour of the main settings, in game |
+| `/pluginguard test <command>` | Shows what a normal player gets for a command |
+| `/pluginguard test-discord` | Sends a test message to your Discord channel |
+| `/pluginguard history [player]` | Shows the latest snooping attempts |
 | `/pluginguard update` | Checks for a new version and installs it |
 
 Short form: `/pg`. All need `pluginguard.reload`.
@@ -89,7 +94,7 @@ Short form: `/pg`. All need `pluginguard.reload`.
 | --- | --- | --- |
 | `pluginguard.bypass` | See the real server, never counted | op |
 | `pluginguard.reload` | Use `/pluginguard` | op |
-| `pluginguard.setup` | Use `/pluginguard setup` and get its reminder on join | op |
+| `pluginguard.setup` | Use `/pluginguard setup` and get its reminder on join, together with `pluginguard.reload` | op |
 | `pluginguard.alerts` | Get snooping warnings in chat | op |
 
 </details>

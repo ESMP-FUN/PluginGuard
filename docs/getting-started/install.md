@@ -44,7 +44,8 @@ The first time an operator joins, PluginGuard offers its setup tour in chat:
 <figure><img src="../.gitbook/assets/setup-reminder.png" alt="[PluginGuard] Want a quick tour of the main settings? Type /pluginguard setup."><figcaption></figcaption></figure>
 
 The hint comes back at most once a week, three times in all, and stops for good
-once you open the tour.
+once you open the tour. If you stop the tour early, you get one more hint a week
+later.
 
 {% hint style="success" %}
 **In a hurry?** You can skip the tour. Every answer it asks for already has a

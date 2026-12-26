@@ -26,7 +26,8 @@ update:
 setup:
   # Reminds staff with the setup permission about the tour when they join,
   # at most once a week and three times in all. It stops for good once the
-  # tour has been opened. false never reminds.
+  # tour has been opened. Whoever stops the tour early gets one more reminder
+  # a week later. false never reminds.
   reminder: true
 
 # ----- What players see -----
@@ -52,7 +53,9 @@ bypass-permission: "pluginguard.bypass"
 # ----- Commands -----
 
 # Commands that give the plugin list away. Typing any of these gets the
-# hide-mode answer. This also covers /bukkit:plugins and /minecraft:help.
+# hide-mode answer. Commands you add yourself get "Unknown command", or the "no
+# permission" message when hide-mode is "permission-denied".
+# For /bukkit:plugins and the like, see redirect-bukkit-commands below.
 protected-commands:
   - "pl"
   - "plugins"
@@ -64,6 +67,7 @@ protected-commands:
   - "icanhasbukkit"
 
 # Blocks every command typed as /bukkit:something or /minecraft:something.
+# Only /minecraft:trigger keeps working, because datapack menus need it.
 block-bukkit-commands: true
 
 # Blocks commands typed with a plugin name in front, like /essentials:home.
@@ -71,8 +75,9 @@ block-bukkit-commands: true
 # the plugin away. They are also taken out of TAB suggestions.
 block-namespaced-commands: true
 
-# When on, /bukkit:plugins shows the hide-mode answer instead of "Unknown
-# command". Only matters while block-bukkit-commands is on.
+# When on, /bukkit:plugins and /minecraft:help get the same hide-mode answer as
+# /plugins and /help. When off, they get "Unknown command".
+# Only matters while block-bukkit-commands is on.
 redirect-bukkit-commands: false
 
 # Takes the commands above out of the list players get when they press TAB.
@@ -117,7 +122,10 @@ block-common-plugin-commands: true
 # runs. They get fake-server-brand instead. Needs Paper.
 hide-server-brand: true
 
-# What to show instead, for example "vanilla".
+# What to show instead. "vanilla" looks like plain Minecraft. In the server
+# list, any other name gets your Minecraft version behind it.
+# With hide-mode "fake-list", /version says Paper instead of vanilla, since
+# plain Minecraft can't have the plugins in your fake list.
 fake-server-brand: "vanilla"
 
 # When a player joins, the server tells their game which "channels" plugins
@@ -132,11 +140,28 @@ hide-plugin-channels: true
 # "worldedit:cui". Everyone can see the channels listed here.
 allowed-plugin-channels: []
 
+# ----- Allowed commands only -----
+
+# When on, players can only use the commands in allowed-commands. Every other
+# command answers "Unknown command", also normal ones like /msg and /me.
+# Easier than aggressive mode below: one list, no permissions to hand out.
+allowed-commands-only: false
+
+# The commands players may use, without the slash. Listing a command also
+# allows its other names, so "msg" covers /tell and /w. A command that is also
+# in protected-commands or honeypot-commands stays hidden: take it out there.
+allowed-commands:
+  - "msg"
+  - "me"
+  - "trigger"
+
 # ----- Aggressive mode -----
 
 # Hides every plugin command from players unless they have the permission
 # "<command>.use", for example "home.use" for /home. This also hides commands
 # you want players to use, so you must give those permissions yourself.
+# A command's main permission covers its other names: "msg.use" allows /m too.
+# Not used while allowed-commands-only is on.
 aggressive-mode: false
 
 # ----- Catching players who look for your plugins -----
@@ -164,7 +189,8 @@ logging:
     #   2  /pl, /plugins, /ver, /version, /about
     #   1  one of the common-plugin-commands
     #   5  a honeypot command (see the bottom of this file)
-    # /help and /? never count, normal players use them all the time.
+    #   1 to 3  asking for hidden commands through TAB (count-tab-requests)
+    # Plain /help and /? never count, normal players use them all the time.
     # Staff are warned once a player reaches score-threshold points within
     # window-seconds. With the defaults: 5 points within 60 seconds, so
     # /pl, /ver and /about are enough, and so is one honeypot command.
@@ -172,7 +198,13 @@ logging:
     window-seconds: 60
 
     # Seconds before the same player can cause another warning. 300 = 5 minutes.
+    # Leaving and rejoining does not reset it.
     alert-cooldown-seconds: 300
+
+    # Also counts modified games that ask your server for hidden commands
+    # through TAB. The normal game never asks. Turn this off if players on a
+    # Minecraft version older than 1.13 cause warnings. Needs Paper.
+    count-tab-requests: true
 
     # Online staff with this permission get the warning in chat. The console
     # always gets it.
@@ -181,6 +213,8 @@ logging:
     # Console commands to run when a player sets off a warning, for example to
     # kick them. Leave empty to only warn staff.
     # %player% is their name, %uuid% their UUID, %score% their points.
+    # A command with %player% is skipped, with a note in the console, if the
+    # name has unusual characters that could make it hit another player.
     # Example:
     #   alert-commands:
     #     - "kick %player% Please don't probe the server."
@@ -193,9 +227,11 @@ logging:
 
 # Honeypots: made-up commands only someone searching your server would try.
 # Typing one gets "Unknown command" and sets off a warning straight away.
-# Pick names that don't exist on your server.
+# Pick names that don't exist on your server. If you use a staff chat plugin,
+# don't put its command here, or your own staff will set off warnings. The
+# console tells you when a name here is a real command.
 honeypot-commands:
-  - "staffchat"
-  - "adminchat"
-  - "modchat"
   - "opme"
+  - "forceop"
+  - "getop"
+  - "plugindump"

@@ -6,7 +6,7 @@ for snoopers, sends warnings to Discord, and can kick a snooper on the spot.
 ## Step 1 - Set a honeypot
 
 A honeypot is a made-up command that only someone searching your server would
-try, like `/opme` or `/staffchat`. One try is 5 points, so it sets off a
+try, like `/opme` or `/forceop`. One try is 5 points, so it sets off a
 warning straight away:
 
 <figure><img src="../.gitbook/assets/alert-honeypot.png" alt="Unknown or incomplete command for opme, then the PluginGuard warning listing honeypot:opme"><figcaption></figcaption></figure>
@@ -16,10 +16,10 @@ with PluginGuard; add your own:
 
 ```yaml
 honeypot-commands:
-  - "staffchat"
-  - "adminchat"
-  - "modchat"
   - "opme"
+  - "forceop"
+  - "getop"
+  - "plugindump"
 ```
 
 Pick names that really don't exist on your server, or your own staff will set
@@ -39,6 +39,8 @@ logging:
 ```
 
 4. Run `/pluginguard reload`.
+5. Run `/pluginguard test-discord`. A test message shows up in the channel, or
+   PluginGuard tells you what is wrong.
 
 Each warning then also appears in that channel, with the player's name and ID,
 their points and what they typed.
@@ -65,7 +67,7 @@ Any console command works, for example a temporary ban from your ban plugin.
 
 ## Step 4 - Keep a record
 
-To keep every try, not only the warnings, turn on the log file (question 2 of
+To keep every try, not only the warnings, turn on the log file (question 10 of
 the tour):
 
 ```yaml

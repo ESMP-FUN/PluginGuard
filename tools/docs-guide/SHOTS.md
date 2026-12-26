@@ -39,12 +39,15 @@ that list open, Escape has to be pressed twice to close chat.
 
 ## Shots
 
+To retake: the three tour questions (their order changed, so the numbers in the
+pictures are old), command-status.png and plugins-fake-list.png.
+
 | Raw grab | Picture | What it shows |
 | --- | --- | --- |
 | 01-join | setup-reminder.png | The tour hint on an operator's first join |
-| 03-tour1 | tour-aggressive.png | Tour question 1, an on and off question |
-| 05-tour3 | tour-hide-mode.png | Tour question 3, the four /plugins answers |
-| 06-tour4 | tour-score.png | Tour question 4, the warning points (`/pg setup pause 3`, then `/pg setup continue`) |
+| 03-tour1 | tour-aggressive.png | Tour question 11, an on and off question |
+| 05-tour3 | tour-hide-mode.png | Tour question 1, the four /plugins answers |
+| 06-tour4 | tour-score.png | Tour question 2, the warning points (`/pg setup pause 1`, then `/pg setup continue`) |
 | 08-finish | tour-finish.png | The tour's last window |
 | 09-status | command-status.png | `/pg status` with chat open |
 | 10-pl-real | plugins-real.png | `/pl` as an operator: the real list |

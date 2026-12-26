@@ -39,8 +39,8 @@
 -dontwarn com.google.**
 -dontwarn org.jetbrains.annotations.**
 -dontwarn org.jspecify.**
--dontwarn kotlin.**
--dontnote kotlin.**
+-dontwarn io.github.darkstarworks.pluginguard.kotlin.**
+-dontnote io.github.darkstarworks.pluginguard.kotlin.**
 -dontnote org.bukkit.**
 -dontnote io.papermc.**
 -dontnote jdk.internal.**

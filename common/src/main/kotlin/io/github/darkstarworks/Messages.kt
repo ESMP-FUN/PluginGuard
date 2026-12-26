@@ -26,34 +26,30 @@ class Messages(private val plugin: PluginGuard) {
     }
 
     fun send(to: CommandSender, key: String, vararg vars: Pair<String, Any>) {
-        val lines = if (yaml.isList(key)) yaml.getStringList(key) else listOfNotNull(yaml.getString(key))
+        val lines = if (yaml.isList(key)) yaml.getStringList(key) else MessageText.linesOf(yaml.getString(key))
         for (line in lines) {
-            // Colours are applied before the values go in, so a typed "&" stays a plain "&".
-            var text = ChatColor.translateAlternateColorCodes('&', line)
-            for ((name, value) in vars) text = text.replace("{$name}", value.toString().replace("§", ""))
+            val text = MessageText.fill(line, vars.asList())
             if (Platform.isPaper) PaperChat.sendLegacy(to, text) else to.sendMessage(text)
         }
     }
 
     /** One text with its & colours applied, or null when messages.yml has no such key. */
-    fun colored(key: String): String? = yaml.getString(key)?.let { ChatColor.translateAlternateColorCodes('&', it) }
+    fun colored(key: String): String? = yaml.getString(key)?.let(MessageText::color)
 
     /** A line made of pieces, some of them clickable buttons. Text is already coloured. */
     fun sendPieces(to: CommandSender, pieces: List<ChatPiece>) {
         if (Platform.isPaper) PaperChat.sendPieces(to, pieces) else SpigotChat.sendPieces(to, pieces)
     }
 
-    fun word(on: Boolean): String = yaml.getString(if (on) "status-on" else "status-off")!!
-
-    fun text(key: String): String = yaml.getString(key) ?: key
+    fun word(on: Boolean): String = colored(if (on) "status-on" else "status-off") ?: if (on) "On" else "Off"
 
     /** The exact reply the server gives to a command that does not exist. */
     fun unknownCommand(to: CommandSender, commandLine: String) {
         if (Platform.isPaper) {
-            if (paperRepliesToUnknownCommands()) PaperChat.unknownCommand(to, commandLine)
+            PaperChat.unknownCommand(to, commandLine, silenced = !paperRepliesToUnknownCommands())
         } else {
-            val msg = spigotUnknownCommand() ?: "Unknown command. Type \"/help\" for help."
-            if (msg.isNotEmpty()) to.sendMessage(ChatColor.translateAlternateColorCodes('&', msg))
+            // The unknown-command text in spigot.yml is only for the console; players get the game's own reply.
+            SpigotChat.unknownCommand(to, commandLine)
         }
     }
 

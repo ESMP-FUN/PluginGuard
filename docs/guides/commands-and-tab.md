@@ -6,7 +6,7 @@ shows what PluginGuard does with each.
 
 ## Step 1 - See what gets blocked
 
-Here a player tried five commands, one after another:
+Here a player tried some commands, one after another:
 
 <figure><img src="../.gitbook/assets/commands-blocked.png" alt="[HomesPlus] /home works. Then Unknown or incomplete command for homesplus:home, bukkit:plugins, lp and claimadmin"><figcaption></figcaption></figure>
 
@@ -15,6 +15,7 @@ Here a player tried five commands, one after another:
 | `/home` | Not blocked: it is a normal player command | |
 | `/homesplus:home` | The part before the colon is the plugin's name | `block-namespaced-commands` |
 | `/bukkit:plugins` | `/bukkit:` and `/minecraft:` commands reach the hidden ones another way | `block-bukkit-commands` |
+| `/minecraft:trigger` | Not blocked: datapack menus need it | |
 | `/lp` | One of the popular plugin commands players try | `block-common-plugin-commands` |
 | `/claimadmin` | The player may not use it, and a "no permission" reply would prove LandClaims is there | `block-unknown-commands` |
 
@@ -49,11 +50,30 @@ that name their permission in the plugin; a plugin that checks the permission
 itself and sends its own text can't be caught.
 {% endhint %}
 
-## Step 4 - Only if you want everything hidden: aggressive mode
+## Step 4 - Or allow only the commands you list
+
+Want players to use a handful of commands and nothing else? List them, without
+the slash:
+
+```yaml
+allowed-commands-only: true
+allowed-commands:
+  - "msg"
+  - "home"
+  - "spawn"
+```
+
+Every other command answers "Unknown command", also normal ones like `/me`.
+Listing a command allows its other names too, so `msg` covers `/tell`. Commands
+in `protected-commands` or `honeypot-commands` stay hidden even when you list
+them here: to give players `/help`, take it out of `protected-commands`.
+
+## Step 5 - Only if you want everything hidden: aggressive mode
 
 `aggressive-mode: true` hides every plugin command from a player unless they
 have `<command>.use`, for example `home.use` for `/home`. It is the tightest
 setting, and also the most work: every command your players use needs that
-permission handed out. Leave it off unless you want exactly that.
+permission handed out. The permission covers a command's other names too, so
+`msg.use` also allows `/m`. Leave it off unless you want exactly that.
 
 Next: [Server software and plugin channels](server-software.md).

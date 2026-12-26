@@ -1,7 +1,7 @@
 # Choose what players see
 
 Pick the answer `/plugins`, `/version`, `/help` and `/icanhasbukkit` give. The
-tour asked this as question 3; here is what each answer looks like.
+tour asked this as question 1; here is what each answer looks like.
 
 ## Step 1 - Compare the four answers
 
@@ -23,7 +23,7 @@ tour asked this as question 3; here is what each answer looks like.
 
 ## Step 2 - Change it
 
-Run the tour again (`/pluginguard setup`, question 3), or set it in
+Run the tour again (`/pluginguard setup`, question 1), or set it in
 `plugins/PluginGuard/config.yml`:
 
 ```yaml
@@ -45,6 +45,8 @@ fake-plugins:
 
 `/version` shows `fake-server-brand` (see [Server software and plugin channels](../guides/server-software.md))
 and your real Minecraft version.
+If that is `vanilla`, it shows Paper instead: plain Minecraft has no plugins, so
+"vanilla" next to a plugin list would look fake.
 
 {% hint style="info" %}
 **Want different wording?** Every line except "Unknown command" and the "no

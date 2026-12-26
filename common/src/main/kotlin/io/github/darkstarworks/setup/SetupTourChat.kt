@@ -7,7 +7,7 @@ import org.bukkit.entity.Player
 
 /**
  * The clickable-chat tour, used where Paper's Dialog API is missing (Spigot, Paper before
- * 1.21.6). Each button is a `/pluginguard setup <action> <step>` command, so a step renders
+ * 1.21.7). Each button is a `/pluginguard setup <action> <step>` command, so a step renders
  * from its number alone.
  */
 @Suppress("DEPRECATION")
@@ -18,6 +18,7 @@ class SetupTourChat(
 
     override fun render(player: Player, index: Int) {
         val step = controller.stepAt(index) ?: run { complete(player); return }
+        controller.jumpTo(player.uniqueId, index)
         val bar = "${ChatColor.DARK_AQUA}${ChatColor.STRIKETHROUGH}                "
         text(player, "$bar${ChatColor.RESET} ${ChatColor.GOLD}${word("title")} ${ChatColor.GRAY}(${index + 1}/${controller.stepCount}) $bar")
         text(player, "${ChatColor.YELLOW}${ChatColor.BOLD}${messages.colored(step.titleKey) ?: step.configPath}")
@@ -28,7 +29,7 @@ class SetupTourChat(
     }
 
     override fun complete(player: Player) {
-        controller.markComplete()
+        controller.finish(player.uniqueId)
         lines("setup.complete").forEach { text(player, it) }
     }
 

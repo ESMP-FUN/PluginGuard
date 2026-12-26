@@ -1,8 +1,10 @@
 package io.github.darkstarworks
 
+import com.destroystokyo.paper.event.brigadier.AsyncPlayerSendSuggestionsEvent
 import com.destroystokyo.paper.event.server.AsyncTabCompleteEvent
 import com.destroystokyo.paper.event.server.GS4QueryEvent
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent
+import com.mojang.brigadier.suggestion.Suggestions
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
@@ -14,8 +16,7 @@ class PaperListener(private val plugin: PluginGuard) : Listener {
     fun onServerListPing(event: PaperServerListPingEvent) {
         val s = plugin.currentSettings()
         if (!s.hideServerBrand) return
-        event.protocolVersion = event.client.protocolVersion
-        event.version = s.fakeServerBrand
+        event.version = FakeBrand.serverListVersion(s.fakeServerBrand, plugin.minecraftVersion)
     }
 
     // The query port (enable-query in server.properties) answers with the full plugin list and
@@ -24,7 +25,7 @@ class PaperListener(private val plugin: PluginGuard) : Listener {
     fun onQuery(event: GS4QueryEvent) {
         val s = plugin.currentSettings()
         val builder = event.response.toBuilder().clearPlugins()
-        if (s.hideServerBrand) builder.serverVersion(s.fakeServerBrand)
+        if (s.hideServerBrand) builder.serverVersion(FakeBrand.querySoftware(s.fakeServerBrand))
         event.response = builder.build()
     }
 
@@ -36,5 +37,17 @@ class PaperListener(private val plugin: PluginGuard) : Listener {
             event.isHandled = true
             event.isCancelled = true
         }
+    }
+
+    // The game completes command names from the list it was sent, but a modified client can ask the
+    // server for them, and the server then answers with every command.
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    fun onSendSuggestions(event: AsyncPlayerSendSuggestionsEvent) {
+        val suggestions = event.suggestions
+        if (!CommandRules.completesCommandName(event.buffer, suggestions.range.start)) return
+        val shown = suggestions.list.filterNot { plugin.hidesFromTab(event.player, it.text.removePrefix("/")) }
+        if (shown.size == suggestions.list.size) return
+        event.suggestions = Suggestions(suggestions.range, shown)
+        plugin.onNamesRequested(event.player, event.buffer)
     }
 }

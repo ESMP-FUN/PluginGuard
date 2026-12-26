@@ -3,6 +3,7 @@ package io.github.darkstarworks.setup.dialog
 import io.github.darkstarworks.Platform
 import io.github.darkstarworks.PluginGuard
 import io.github.darkstarworks.setup.SetupController
+import io.github.darkstarworks.setup.SetupReminderService
 import io.github.darkstarworks.setup.SetupStep
 import io.github.darkstarworks.setup.SetupTour
 import io.papermc.paper.dialog.Dialog
@@ -47,7 +48,7 @@ class SetupTourDialog(
     }
 
     override fun complete(player: Player) {
-        controller.markComplete()
+        controller.finish(player.uniqueId)
         val base = base(text("setup.title").color(NamedTextColor.GREEN), lines("setup.complete"))
         val done = button(Component.text(word("done"), NamedTextColor.GREEN), player) {}
         player.showDialog(Dialog.create { it.empty().base(base).type(DialogType.notice(done)) })
@@ -76,15 +77,15 @@ class SetupTourDialog(
         when (step) {
             is SetupStep.Toggle -> {
                 list += Action(Component.text(word("turn-on"), NamedTextColor.GREEN)) {
-                    controller.applyToggle(step.configPath, true); next(player)
+                    applied(player, controller.applyToggle(step.configPath, true))
                 }
                 list += Action(Component.text(word("turn-off"), NamedTextColor.RED)) {
-                    controller.applyToggle(step.configPath, false); next(player)
+                    applied(player, controller.applyToggle(step.configPath, false))
                 }
             }
             is SetupStep.Choice -> step.options.forEach { opt ->
                 list += Action(text(opt.labelKey).color(NamedTextColor.AQUA)) {
-                    controller.applyChoice(step.configPath, opt.value); next(player)
+                    applied(player, controller.applyChoice(step.configPath, opt.value))
                 }
             }
         }
@@ -100,6 +101,9 @@ class SetupTourDialog(
         }
         return list
     }
+
+    private fun applied(player: Player, saved: Boolean) =
+        if (saved) next(player) else messages.send(player, "setup.not-saved")
 
     private fun next(player: Player) {
         val next = controller.advance(player.uniqueId)
@@ -118,12 +122,18 @@ class SetupTourDialog(
             .body(body.map { DialogBody.plainMessage(it, 300) })
             .build()
 
+    // A window can stay open after the player lost the permission.
+    private fun ifAllowed(player: Player, handler: () -> Unit) {
+        if (player.hasPermission("pluginguard.reload") && player.hasPermission(SetupReminderService.PERMISSION)) handler()
+        else messages.send(player, "no-permission")
+    }
+
     // The click may arrive off the player's thread; settings and screens change on it.
     private fun button(label: Component, player: Player, handler: () -> Unit): ActionButton =
         ActionButton.builder(label)
             .action(
                 DialogAction.customClick(
-                    { _, _ -> Platform.runForPlayer(plugin, player, Runnable(handler)) },
+                    { _, _ -> Platform.runForPlayer(plugin, player) { ifAllowed(player, handler) } },
                     ClickCallback.Options.builder().uses(1).build(),
                 )
             )

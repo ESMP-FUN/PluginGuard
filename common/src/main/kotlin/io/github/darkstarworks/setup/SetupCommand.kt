@@ -17,7 +17,7 @@ class SetupCommand(
     private val chatTour = SetupTourChat(messages, controller)
 
     // The Dialog screens are compiled against a newer API and created by name, so the JVM
-    // never links them on a server without the Dialog API (Spigot, Paper before 1.21.6).
+    // never links them on a server without the Dialog API (Spigot, Paper before 1.21.7).
     val dialogTour: SetupTour? =
         if (runCatching { Class.forName("io.papermc.paper.dialog.Dialog") }.isSuccess) {
             runCatching {
@@ -59,13 +59,14 @@ class SetupCommand(
     }
 
     private fun continueTour(player: Player) {
-        if (!controller.hasPaused(player.uniqueId)) { startTour(player); return }
+        if (!controller.canContinue(player.uniqueId)) { startTour(player); return }
         render(player, controller.resume(player.uniqueId), intro = false)
     }
 
     private fun applyToggle(player: Player, args: List<String>, enabled: Boolean) {
         val index = indexArg(player, args) ?: return
-        (controller.stepAt(index) as? SetupStep.Toggle)?.let { controller.applyToggle(it.configPath, enabled) }
+        val toggle = controller.stepAt(index) as? SetupStep.Toggle
+        if (toggle != null && !controller.applyToggle(toggle.configPath, enabled)) return messages.send(player, "setup.not-saved")
         renderNext(player, index)
     }
 
@@ -74,7 +75,9 @@ class SetupCommand(
         val optionId = args.getOrNull(2) ?: return messages.send(player, "setup.missing-option")
         val choice = controller.stepAt(index) as? SetupStep.Choice
         val opt = choice?.options?.firstOrNull { it.optionId == optionId }
-        if (choice != null && opt != null) controller.applyChoice(choice.configPath, opt.value)
+        if (choice != null && opt != null && !controller.applyChoice(choice.configPath, opt.value)) {
+            return messages.send(player, "setup.not-saved")
+        }
         renderNext(player, index)
     }
 

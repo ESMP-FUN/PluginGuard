@@ -7,13 +7,12 @@ prefix: PG »
 folia-supported: true
 description: Lightweight plugin to hide installed plugins from users
 author: darkstarworks
-authors: [ darkstarworks ]
 website: https://github.com/ESMP-FUN/PluginGuard
 
 commands:
   pluginguard:
     description: PluginGuard admin command
-    usage: /pluginguard <reload|status|setup|update>
+    usage: /pluginguard <reload|status|setup|test|test-discord|history|update>
     aliases: [pg]
     permission: pluginguard.reload
 
@@ -22,7 +21,7 @@ permissions:
     description: Users with this permission bypass plugin hiding and see the real plugin list
     default: op
   pluginguard.reload:
-    description: Use /pluginguard to reload, see the status and check for updates
+    description: Use /pluginguard to reload, see the status and history, test commands and check for updates
     default: op
     children:
       pluginguard.setup: true

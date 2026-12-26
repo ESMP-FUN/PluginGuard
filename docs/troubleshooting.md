@@ -4,10 +4,12 @@
 
 <summary>A player can't use a command they should have</summary>
 
-It is probably in `common-plugin-commands`, or `aggressive-mode` is on.
+It is probably in `common-plugin-commands`, or `aggressive-mode` or
+`allowed-commands-only` is on. `/pluginguard test <command>` shows what they get.
 
 * Remove the command from `common-plugin-commands`, or
-* With `aggressive-mode`, give the player `<command>.use`, like `home.use`
+* With `aggressive-mode`, give the player `<command>.use`, like `home.use`, or
+* With `allowed-commands-only`, add it to `allowed-commands`
 
 Then run `/pluginguard reload`.
 
@@ -72,7 +74,7 @@ players use legitimately from `common-plugin-commands`.
 
 <summary>Discord warnings don't arrive</summary>
 
-The console says why. "must start with https://" means the URL was pasted
+Run `/pluginguard test-discord` to see why. The console says it too. "must start with https://" means the URL was pasted
 wrong. "Discord refused the warning (HTTP 404)" means the webhook was deleted in Discord; make a new
 one.
 
@@ -82,7 +84,7 @@ one.
 
 <summary>The setup tour shows in chat, not in a window</summary>
 
-The window needs Paper 1.21.6 or newer. On Spigot and older Paper versions the
+The window needs Paper 1.21.7 or newer. On Spigot and older Paper versions the
 same questions come in chat, with buttons to click. The console says which one
 your server gets at startup.
 

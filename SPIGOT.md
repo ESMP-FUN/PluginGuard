@@ -34,10 +34,12 @@ Every blocked command gets exactly the reply a made-up command gets, so players 
 [*][B]Fake plugin list.[/B] Make a heavily modded server look like plain Paper with a couple of harmless extras.
 [*][B]Blocks popular plugin commands.[/B] [ICODE]/essentials[/ICODE], [ICODE]/lp[/ICODE], [ICODE]/we[/ICODE], [ICODE]/co[/ICODE], [ICODE]/mv[/ICODE], [ICODE]/dynmap[/ICODE] and more all answer "Unknown command".
 [*][B]Fake server brand.[/B] Show [COLOR=#33aa33]vanilla[/COLOR], or anything you like, on the F3 screen and to server list websites.
+[*][B]Allowed commands only.[/B] List what players may use. Everything else answers "Unknown command".
 [*][B]Aggressive mode.[/B] Hide every plugin command unless a player has permission for it.
 [*][B]Warns your staff.[/B] Notices when someone goes looking and tells staff in game. Normal [ICODE]/help[/ICODE] use is ignored.
 [*][B]Discord warnings and automatic kicks.[/B] Get every warning in a Discord channel, and kick or ban probers automatically.
 [*][B]Honeypot commands.[/B] Made-up commands no normal player would type. One use and you know who is snooping.
+[*][B]Test and look back.[/B] [ICODE]/pluginguard test[/ICODE] shows what players get for a command, [ICODE]/pluginguard history[/ICODE] who has been snooping.
 [*][B]Staff bypass.[/B] Staff see the real server and are never counted.
 [*][B]Every message editable[/B] in [ICODE]messages.yml[/ICODE].
 [*][B]Instant reload.[/B] Run [ICODE]/pluginguard reload[/ICODE], no restart.
@@ -70,13 +72,16 @@ Every setting is explained in the config and in the [URL=https://github.com/ESMP
 [*][ICODE]/pluginguard reload[/ICODE]: loads your changes to the config and messages
 [*][ICODE]/pluginguard status[/ICODE]: shows what is being hidden right now
 [*][ICODE]/pluginguard setup[/ICODE]: a short tour of the main settings, in game
+[*][ICODE]/pluginguard test <command>[/ICODE]: shows what a normal player gets for a command
+[*][ICODE]/pluginguard test-discord[/ICODE]: sends a test message to your Discord channel
+[*][ICODE]/pluginguard history [player][/ICODE]: shows the latest snooping attempts
 [*][ICODE]/pluginguard update[/ICODE]: checks for a new version and installs it
 [*]Short form [ICODE]/pg[/ICODE]. All need [ICODE]pluginguard.reload[/ICODE]
 [/LIST]
 [LIST]
 [*][ICODE]pluginguard.bypass[/ICODE]: see the real server, never counted (default: [ICODE]OP[/ICODE])
 [*][ICODE]pluginguard.reload[/ICODE]: use [ICODE]/pluginguard[/ICODE] (default: [ICODE]OP[/ICODE])
-[*][ICODE]pluginguard.setup[/ICODE]: use [ICODE]/pluginguard setup[/ICODE] and get its reminder on join (default: [ICODE]OP[/ICODE])
+[*][ICODE]pluginguard.setup[/ICODE]: use [ICODE]/pluginguard setup[/ICODE] and get its reminder on join, together with [ICODE]pluginguard.reload[/ICODE] (default: [ICODE]OP[/ICODE])
 [*][ICODE]pluginguard.alerts[/ICODE]: get snooping warnings in chat (default: [ICODE]OP[/ICODE])
 [/LIST]
 [/SPOILER]

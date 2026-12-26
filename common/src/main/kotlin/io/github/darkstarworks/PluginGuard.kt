@@ -13,8 +13,12 @@ import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerCommandPreprocessEvent
 import org.bukkit.event.player.PlayerCommandSendEvent
 import org.bukkit.event.player.PlayerQuitEvent
+import org.bukkit.event.server.ServerLoadEvent
 import org.bukkit.event.server.TabCompleteEvent
 import org.bukkit.plugin.java.JavaPlugin
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class PluginGuard : JavaPlugin(), Listener {
 
@@ -47,25 +51,45 @@ class PluginGuard : JavaPlugin(), Listener {
         val notifyPermission: String,
         val alertCommands: List<String>,
         val discordWebhook: String,
+        val setupReminder: Boolean,
+        val allowedCommandsOnly: Boolean,
+        val allowedCommands: Set<String>,
+        val countTabRequests: Boolean,
     )
 
     @Volatile
     private lateinit var settings: Settings
 
     private val detector = ProbeDetector(this)
+    private val commands = ServerCommands(this)
     private val packetSpoofer = PacketSpoofer(this)
     val messages = Messages(this)
     private lateinit var setupCommand: SetupCommand
 
+    @Volatile
+    private var startedUpdaterSettings: Map<String, Any?> = emptyMap()
+
     fun currentSettings(): Settings = settings
 
     // Server.getMinecraftVersion() is Paper only.
-    private val minecraftVersion: String
+    val minecraftVersion: String
         get() = server.bukkitVersion.substringBefore('-').substringBefore(".build")
 
-    /** Reads config.yml again; the setup tour calls this after each change. */
+    /** Reads config.yml again and applies it to the updater and everyone's TAB list too. */
+    @Synchronized
     fun applySettings() {
         settings = loadSettings()
+        if (updaterSettings() != startedUpdaterSettings) startUpdater()
+        for (player in server.onlinePlayers) Platform.runForPlayer(this, player) { player.updateCommands() }
+    }
+
+    private fun updaterSettings(): Map<String, Any?> = config.getConfigurationSection("update")?.getValues(true).orEmpty()
+
+    private fun startUpdater() {
+        startedUpdaterSettings = updaterSettings()
+        // With update.mode off, bootstrap returns early and would leave the old updater running.
+        io.github.darkstarworks.pluginpulse.PluginPulse.shutdown(this)
+        io.github.darkstarworks.pluginpulse.PluginPulse.bootstrap(this)
     }
 
     override fun onEnable() {
@@ -88,8 +112,23 @@ class PluginGuard : JavaPlugin(), Listener {
                 if (setupCommand.dialogTour != null) "/pluginguard setup opens as a menu." else "/pluginguard setup runs in chat."
         )
 
-        io.github.darkstarworks.pluginpulse.PluginPulse.bootstrap(this)
+        startUpdater()
         logger.info("Hiding ${server.pluginManager.plugins.size} plugins from players.")
+    }
+
+    // Other plugins' commands are all there by now.
+    @EventHandler
+    fun onServerLoad(event: ServerLoadEvent) = warnAboutRealHoneypots()
+
+    private fun warnAboutRealHoneypots() {
+        for (name in settings.honeypotCommands) {
+            val command = commands.find(name) ?: continue
+            val owner = commands.ownerOf(command)?.let { " from $it" }.orEmpty()
+            logger.warning(
+                "The honeypot \"$name\" is a real command$owner on this server, so anyone who uses it sets off a warning. " +
+                    "Take it out of honeypot-commands in config.yml."
+            )
+        }
     }
 
     override fun onDisable() {
@@ -109,9 +148,9 @@ class PluginGuard : JavaPlugin(), Listener {
             },
             fakePlugins = config.getStringList("fake-plugins"),
             bypassPermission = config.getString("bypass-permission", "pluginguard.bypass")!!,
-            protectedCommands = config.getStringList("protected-commands").mapTo(HashSet()) { it.lowercase() },
-            commonPluginCommands = config.getStringList("common-plugin-commands").mapTo(HashSet()) { it.lowercase() },
-            honeypotCommands = config.getStringList("honeypot-commands").mapTo(HashSet()) { it.removePrefix("/").lowercase() },
+            protectedCommands = CommandRules.cleanNames(config.getStringList("protected-commands")),
+            commonPluginCommands = CommandRules.cleanNames(config.getStringList("common-plugin-commands")),
+            honeypotCommands = CommandRules.cleanNames(config.getStringList("honeypot-commands")),
             fakeServerBrand = config.getString("fake-server-brand", "vanilla")!!,
             blockBukkitCommands = config.getBoolean("block-bukkit-commands", true),
             redirectBukkitCommands = config.getBoolean("redirect-bukkit-commands", false),
@@ -132,10 +171,14 @@ class PluginGuard : JavaPlugin(), Listener {
             detectionAlertCooldownSeconds = config.getInt("logging.detection.alert-cooldown-seconds", 300).coerceAtLeast(0),
             notifyPermission = config.getString("logging.detection.notify-permission", "pluginguard.alerts")!!,
             alertCommands = config.getStringList("logging.detection.alert-commands").filter { it.isNotBlank() },
-            discordWebhook = if (webhook.isEmpty() || webhook.startsWith("https://")) webhook else {
-                logger.warning("discord-webhook in config.yml must start with https://. Discord alerts are off until it does.")
+            discordWebhook = if (webhook.isEmpty() || DiscordWebhook.isValid(webhook)) webhook else {
+                logger.warning("discord-webhook in config.yml is not a complete https:// address. Copy it from Discord again. Discord alerts are off until then.")
                 ""
             },
+            setupReminder = config.getBoolean("setup.reminder", true),
+            allowedCommandsOnly = config.getBoolean("allowed-commands-only", false),
+            allowedCommands = CommandRules.cleanNames(config.getStringList("allowed-commands")),
+            countTabRequests = config.getBoolean("logging.detection.count-tab-requests", true),
         )
     }
 
@@ -146,69 +189,22 @@ class PluginGuard : JavaPlugin(), Listener {
         if (player.hasPermission(s.bypassPermission)) return
 
         val msg = event.message
-        val baseCommand = baseCommandOf(msg) ?: return
-        val cleanCommand = stripVanillaNamespace(baseCommand)
+        val baseCommand = CommandRules.baseCommandOf(msg) ?: return
 
-        // Honeypot first: the highest-signal probe, and never forwarded.
-        if (cleanCommand in s.honeypotCommands || baseCommand in s.honeypotCommands) {
-            event.isCancelled = true
-            messages.unknownCommand(player, msg)
-            detector.record(player, ProbeDetector.Category.HONEYPOT, "honeypot:$baseCommand")
-            return
+        val verdict = decide(player, baseCommand, s)
+        when (verdict.answer) {
+            CommandRules.Answer.ALLOW -> return
+            CommandRules.Answer.HIDE_MODE -> handleProtectedCommand(player, CommandRules.stripVanillaNamespace(baseCommand), msg, s)
+            CommandRules.Answer.UNKNOWN -> messages.unknownCommand(player, msg)
         }
-
-        when {
-            baseCommand in s.protectedCommands || cleanCommand in s.protectedCommands -> {
-                event.isCancelled = true
-                if (baseCommand.startsWith("bukkit:") && s.redirectBukkitCommands) {
-                    handlePluginsCommand(player, msg, s)
-                } else {
-                    handleProtectedCommand(player, cleanCommand, msg, s)
-                }
-                // /help and /? are typed legitimately far too often to count as a probe.
-                if (cleanCommand != "help" && cleanCommand != "?") {
-                    val cat = if (baseCommand != cleanCommand || cleanCommand == "icanhasbukkit")
-                        ProbeDetector.Category.HIGH
-                    else
-                        ProbeDetector.Category.MEDIUM
-                    detector.record(player, cat, "/$baseCommand")
-                }
-            }
-            baseCommand != cleanCommand && s.blockBukkitCommands -> {
-                event.isCancelled = true
-                messages.unknownCommand(player, msg)
-                detector.record(player, ProbeDetector.Category.HIGH, baseCommand)
-            }
-            // The namespace of /essentials:home is the plugin's name, so it confirms the plugin
-            // even when the bare alias is hidden.
-            s.blockNamespacedCommands && ':' in baseCommand -> {
-                event.isCancelled = true
-                messages.unknownCommand(player, msg)
-                detector.record(player, ProbeDetector.Category.HIGH, baseCommand)
-            }
-            baseCommand in s.commonPluginCommands && s.blockCommonPluginCommands -> {
-                event.isCancelled = true
-                messages.unknownCommand(player, msg)
-                detector.record(player, ProbeDetector.Category.LOW, "/$baseCommand")
-            }
-            s.aggressiveMode && !player.hasPermission("$baseCommand.use") -> {
-                val cmd = server.getPluginCommand(baseCommand)
-                if (cmd != null && cmd.plugin != this) {
-                    event.isCancelled = true
-                    messages.unknownCommand(player, msg)
-                }
-            }
-            // A plugin's own "no permission" reply confirms it exists. Not a probe: legitimate
-            // players hit permission walls all the time.
-            s.blockUnknownCommands -> {
-                val cmd = server.getPluginCommand(baseCommand)
-                if (cmd != null && !cmd.testPermissionSilent(player)) {
-                    event.isCancelled = true
-                    messages.unknownCommand(player, msg)
-                }
-            }
+        event.isCancelled = true
+        verdict.category?.let {
+            detector.record(player, it, if (it == ProbeDetector.Category.HONEYPOT) "honeypot:$baseCommand" else "/$baseCommand")
         }
     }
+
+    private fun decide(player: Player, label: String, s: Settings) =
+        CommandRules.decide(label, s) { commands.facts(label, player::hasPermission) }
 
     @EventHandler(priority = EventPriority.LOWEST)
     fun onCommandSend(event: PlayerCommandSendEvent) {
@@ -229,32 +225,41 @@ class PluginGuard : JavaPlugin(), Listener {
     }
 
     fun hidesSuggestionsFor(sender: CommandSender, buffer: String): Boolean {
-        if (sender !is Player) return false
-        val s = settings
-        if (!s.hideTabCompletion || sender.hasPermission(s.bypassPermission)) return false
-        val base = baseCommandOf(buffer) ?: return false
-        // Completing the command name itself is governed by the command list the client was sent.
-        if (buffer.removePrefix("/").trimStart().none { it.isWhitespace() }) return false
-        val clean = stripVanillaNamespace(base)
-        return isHiddenCommand(sender, base, s) || clean in s.honeypotCommands || base in s.honeypotCommands
+        val label = hiddenArgumentsOf(sender, buffer) ?: return false
+        if (Platform.isPaper && settings.countTabRequests && decide(sender as Player, label, settings).category != null) {
+            detector.record(sender, ProbeDetector.Category.MEDIUM, "TAB /$label", once = true)
+        }
+        return true
     }
 
-    private fun isHiddenCommand(player: Player, label: String, s: Settings): Boolean {
-        val clean = stripVanillaNamespace(label)
-        if (clean in s.protectedCommands) return true
-        if (s.blockCommonPluginCommands && clean in s.commonPluginCommands) return true
-        if (s.blockBukkitCommands && label != clean) return true
-        if (s.blockNamespacedCommands && ':' in label) return true
-        if (s.aggressiveMode) {
-            val cmd = server.getPluginCommand(label)
-            if (cmd != null && cmd.plugin != this && !player.hasPermission("$label.use")) return true
-        }
-        return false
+    /** The hidden command whose arguments [buffer] asks for, or null. */
+    private fun hiddenArgumentsOf(sender: CommandSender, buffer: String): String? {
+        if (sender !is Player) return null
+        val label = CommandRules.baseCommandOf(buffer) ?: return null
+        // Completing the command name itself is filtered in PaperListener.onSendSuggestions.
+        if (buffer.removePrefix("/").trimStart().none { it.isWhitespace() }) return null
+        return label.takeIf { hidesFromTab(sender, it) }
     }
+
+    /** Called when [player]'s game asked for command names and some had to be taken out of the answer. */
+    fun onNamesRequested(player: Player, buffer: String) {
+        if (!settings.countTabRequests) return
+        val (category, label) = CommandRules.tabProbe(CommandRules.baseCommandOf(buffer).orEmpty())
+        detector.record(player, category, label, once = true)
+    }
+
+    /** Whether [label] stays out of [player]'s TAB list. */
+    fun hidesFromTab(player: Player, label: String): Boolean {
+        val s = settings
+        return s.hideTabCompletion && !player.hasPermission(s.bypassPermission) && isHiddenCommand(player, label.lowercase(), s)
+    }
+
+    private fun isHiddenCommand(player: Player, label: String, s: Settings): Boolean =
+        CommandRules.worksUnseen(label, s) || decide(player, label, s).answer != CommandRules.Answer.ALLOW
 
     @EventHandler
     fun onPlayerQuit(event: PlayerQuitEvent) {
-        detector.forgetPlayer(event.player.uniqueId)
+        detector.prune()
     }
 
     private fun handleProtectedCommand(player: Player, command: String, msg: String, s: Settings) {
@@ -263,7 +268,8 @@ class PluginGuard : JavaPlugin(), Listener {
             "version", "ver", "about" -> handleVersionCommand(player, msg, s)
             "help", "?" -> handleSimpleCommand(player, msg, s, "fake-help")
             "icanhasbukkit" -> handleSimpleCommand(player, msg, s, "fake-icanhasbukkit")
-            else -> messages.unknownCommand(player, msg)
+            // Commands the owner added: there is no fake answer for these.
+            else -> if (s.hideMode == "permission-denied") messages.permissionDenied(player) else messages.unknownCommand(player, msg)
         }
     }
 
@@ -281,7 +287,7 @@ class PluginGuard : JavaPlugin(), Listener {
 
     private fun handleVersionCommand(player: Player, msg: String, s: Settings) {
         when (s.hideMode) {
-            "fake-list" -> messages.send(player, "fake-version", "brand" to s.fakeServerBrand, "version" to minecraftVersion)
+            "fake-list" -> messages.send(player, "fake-version", "brand" to FakeBrand.besidePlugins(s.fakeServerBrand), "version" to minecraftVersion)
             "empty" -> messages.send(player, "version-disabled")
             "permission-denied" -> messages.permissionDenied(player)
             else -> messages.unknownCommand(player, msg)
@@ -307,8 +313,9 @@ class PluginGuard : JavaPlugin(), Listener {
         when (args.firstOrNull()?.lowercase()) {
             null -> messages.send(sender, "help")
             "reload" -> {
-                settings = loadSettings()
+                applySettings()
                 messages.reload()
+                warnAboutRealHoneypots()
                 messages.send(sender, "reloaded")
             }
             "setup" -> setupCommand.execute(sender, args.drop(1))
@@ -317,36 +324,106 @@ class PluginGuard : JavaPlugin(), Listener {
             )
             "status" -> {
                 val s = settings
-                val on = messages.word(true)
-                val off = messages.word(false)
+                val word = { on: Boolean -> MessageText.Colored(messages.word(on)) }
+                val phrase = { key: String -> MessageText.Colored(messages.colored(key) ?: key) }
+                val inGame = packetSpoofer.isWorking
                 messages.send(
                     sender, "status",
                     "plugins" to server.pluginManager.plugins.size,
                     "hide-mode" to s.hideMode,
-                    "tab" to messages.word(s.hideTabCompletion),
-                    "brand" to if (s.hideServerBrand) s.fakeServerBrand else messages.text("status-real-brand"),
-                    "channels" to messages.word(s.hidePluginChannels),
-                    "aggressive" to messages.word(s.aggressiveMode),
-                    "detection" to messages.word(s.detectionEnabled),
+                    "tab" to word(s.hideTabCompletion),
+                    "brand" to when {
+                        !s.hideServerBrand -> phrase("status-real-brand")
+                        inGame -> s.fakeServerBrand
+                        else -> phrase("status-not-working")
+                    },
+                    "channels" to if (s.hidePluginChannels && !inGame) phrase("status-not-working") else word(s.hidePluginChannels),
+                    "block-bukkit" to word(s.blockBukkitCommands),
+                    "block-namespaced" to word(s.blockNamespacedCommands),
+                    "block-common" to word(s.blockCommonPluginCommands),
+                    "block-unknown" to word(s.blockUnknownCommands),
+                    "aggressive" to word(s.aggressiveMode),
+                    "allowed-only" to word(s.allowedCommandsOnly),
+                    "detection" to word(s.detectionEnabled),
                     "honeypots" to s.honeypotCommands.size,
                     "alert-commands" to s.alertCommands.size,
-                    "discord" to if (s.discordWebhook.isNotEmpty()) on else off,
-                    "file-log" to if (s.logToFile) on else off,
+                    "discord" to word(s.discordWebhook.isNotEmpty()),
+                    "file-log" to word(s.logToFile),
                 )
             }
+            "test" -> showTest(sender, args.drop(1).joinToString(" "))
+            "test-discord" -> detector.testWebhook { problem ->
+                if (problem == null) messages.send(sender, "discord-sent") else messages.send(sender, "discord-failed", "problem" to problem)
+            }
+            "history" -> showHistory(sender, args.getOrNull(1))
             else -> messages.send(sender, "unknown-subcommand")
         }
         return true
+    }
+
+    /** What a player without any extra permissions gets for [typed]. */
+    private fun showTest(sender: CommandSender, typed: String) {
+        val label = CommandRules.baseCommandOf(typed) ?: return messages.send(sender, "test-usage")
+        val s = settings
+        val has = { node: String -> server.pluginManager.getPermission(node)?.default?.getValue(false) ?: false }
+        val verdict = CommandRules.decide(label, s) { commands.facts(label, has) }
+        val command = commands.find(label)
+        val works = verdict.answer == CommandRules.Answer.ALLOW && command != null && commands.permitted(command, has)
+        val clean = CommandRules.stripVanillaNamespace(label)
+        val answer = when {
+            works -> "test-works"
+            verdict.answer == CommandRules.Answer.HIDE_MODE && (clean in ANSWERED_COMMANDS || s.hideMode == "permission-denied") ->
+                "setup.steps.hide-mode.options.${s.hideMode}"
+            verdict.answer != CommandRules.Answer.ALLOW -> "test-hidden"
+            command == null -> "test-missing"
+            else -> "test-not-allowed"
+        }
+        messages.send(
+            sender, "test",
+            "command" to label,
+            "answer" to MessageText.Colored(messages.colored(answer) ?: answer),
+            "tab" to MessageText.Colored(messages.word(works && !(s.hideTabCompletion && CommandRules.worksUnseen(label, s)))),
+            "points" to if (s.detectionEnabled) verdict.category?.weight ?: 0 else 0,
+            "threshold" to s.detectionScoreThreshold,
+        )
+    }
+
+    private fun showHistory(sender: CommandSender, name: String?) {
+        val uuid = name?.let { detector.history.find(it) }
+        val entries = when {
+            name == null -> detector.history.latest(HISTORY_LINES)
+            uuid == null -> emptyList()
+            else -> detector.history.of(uuid, HISTORY_LINES)
+        }
+        if (entries.isEmpty()) {
+            return if (name == null) messages.send(sender, "history-none") else messages.send(sender, "history-none-player", "player" to name)
+        }
+        if (uuid == null) messages.send(sender, "history-title")
+        else messages.send(
+            sender, "history-title-player",
+            "player" to entries.last().player, "score" to detector.currentScore(uuid), "threshold" to settings.detectionScoreThreshold,
+        )
+        for (e in entries) {
+            messages.send(
+                sender, "history-line",
+                "time" to HISTORY_TIME.format(Instant.ofEpochMilli(e.timestampMs)), "player" to e.player, "tried" to e.label, "points" to e.points,
+            )
+        }
     }
 
     override fun onTabComplete(sender: CommandSender, command: Command, alias: String, args: Array<String>): List<String> {
         if (!command.name.equals("pluginguard", ignoreCase = true)) return emptyList()
         if (!sender.hasPermission("pluginguard.reload")) return emptyList()
         if (args.size == 1) {
-            return listOf("reload", "status", "setup", "update").filter { it.startsWith(args[0].lowercase()) }
+            return listOf("reload", "status", "setup", "test", "test-discord", "history", "update").filter {
+                it.startsWith(args[0].lowercase()) && (it != "setup" || sender.hasPermission(SetupReminderService.PERMISSION))
+            }
         }
         if (args.size == 2 && args[0].equals("setup", ignoreCase = true)) {
             return listOf("continue").filter { it.startsWith(args[1].lowercase()) }
+        }
+        if (args.size == 2 && args[0].equals("history", ignoreCase = true)) {
+            return detector.history.names().filter { it.startsWith(args[1], ignoreCase = true) }
         }
         if (args.size == 2 && args[0].equals("update", ignoreCase = true)) {
             return listOf("check", "download", "restore", "ignore", "unignore", "status")
@@ -358,20 +435,10 @@ class PluginGuard : JavaPlugin(), Listener {
     private companion object {
         val HIDE_MODES = listOf("unknown-command", "empty", "fake-list", "permission-denied")
 
-        /** The command name of a chat line, lowercased, without the slash; null if there is none. */
-        fun baseCommandOf(line: String): String? {
-            var start = if (line.startsWith('/')) 1 else 0
-            // "/  plugins" is still routed by some dispatchers, so skip padding after the slash.
-            while (start < line.length && line[start].isWhitespace()) start++
-            var end = start
-            while (end < line.length && !line[end].isWhitespace()) end++
-            return if (start >= end) null else line.substring(start, end).lowercase()
-        }
+        // The protected commands that have an answer of their own for each hide-mode.
+        val ANSWERED_COMMANDS = setOf("plugins", "pl", "version", "ver", "about", "help", "?", "icanhasbukkit")
 
-        fun stripVanillaNamespace(label: String): String = when {
-            label.startsWith("bukkit:") -> label.substring(7)
-            label.startsWith("minecraft:") -> label.substring(10)
-            else -> label
-        }
+        const val HISTORY_LINES = 10
+        val HISTORY_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm").withZone(ZoneId.systemDefault())
     }
 }

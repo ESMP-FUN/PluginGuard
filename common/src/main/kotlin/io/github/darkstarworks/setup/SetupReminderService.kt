@@ -20,29 +20,15 @@ class SetupReminderService(
 
     @EventHandler(priority = EventPriority.MONITOR)
     fun onPlayerJoin(event: PlayerJoinEvent) {
-        if (!plugin.config.getBoolean("setup.reminder", true)) return
+        if (!plugin.currentSettings().setupReminder) return
         if (state.completed) return
         val player = event.player
         // /pluginguard itself needs pluginguard.reload, so a hint without it would point at a closed door.
         if (!player.hasPermission(PERMISSION) || !player.hasPermission("pluginguard.reload")) return
-        val now = System.currentTimeMillis()
-
-        if (state.touched) {
-            if (state.followUpEpoch != 0L && !state.followUpShown && now >= state.followUpEpoch) {
-                later(player) {
-                    plugin.messages.send(player, "setup.reminder-resume")
-                    state.followUpShown = true
-                }
-            }
-            return
-        }
-
-        if (state.reminderCount >= MAX_REMINDERS) return
-        if (now - state.lastReminderEpoch < WEEK_MS) return
         later(player) {
-            plugin.messages.send(player, "setup.reminder")
-            state.reminderCount = state.reminderCount + 1
-            state.lastReminderEpoch = now
+            val now = System.currentTimeMillis()
+            if (state.takeReminder(now, MAX_REMINDERS, WEEK_MS)) plugin.messages.send(player, "setup.reminder")
+            else if (state.touched && state.takeFollowUp(player.uniqueId, now)) plugin.messages.send(player, "setup.reminder-resume")
         }
     }
 

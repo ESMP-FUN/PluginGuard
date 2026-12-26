@@ -32,7 +32,8 @@ fake-server-brand: "vanilla"
 ```
 
 `vanilla` makes your server look like it runs no plugins at all. Any other word
-works too.
+works too. Players on the wrong Minecraft version still see your version in
+their server list, so they know which one to use.
 
 ## Step 3 - Plugin channels
 

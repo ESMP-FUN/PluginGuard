@@ -6,6 +6,7 @@
 #
 # Colours use & codes: &a green, &c red, &e yellow, &6 gold, &7 gray, &f white.
 # Words in {curly brackets} are filled in by PluginGuard. Keep them as they are.
+# To stop a message from showing at all, leave nothing between its quotes: ""
 # After editing, run /pluginguard reload.
 
 # ----- What players see instead of the real answer -----
@@ -18,7 +19,8 @@ fake-plugin-list: "&fPlugins ({count}): &a{plugins}"
 empty-plugin-list: "&fPlugins (0):"
 
 # /version when hide-mode is "fake-list". {brand} is fake-server-brand from
-# config.yml, {version} is your Minecraft version.
+# config.yml, or Paper if that is "vanilla", since plain Minecraft has no
+# plugins. {version} is your Minecraft version.
 fake-version: "&fThis server is running &a{brand}&f version &a{version}"
 
 # /version when hide-mode is "empty".
@@ -48,9 +50,12 @@ help:
   - "&e/pluginguard reload &7- load your changes to config.yml and messages.yml"
   - "&e/pluginguard status &7- see what is being hidden right now"
   - "&e/pluginguard setup &7- a short tour of the main settings, in game"
+  - "&e/pluginguard test <command> &7- see what a normal player gets for a command"
+  - "&e/pluginguard test-discord &7- send a test message to your Discord channel"
+  - "&e/pluginguard history [player] &7- see who tried to find your plugins lately"
   - "&e/pluginguard update &7- check for a new version and install it"
 
-# /pluginguard status. {on} and {off} below fill in the yes/no answers.
+# /pluginguard status. The words it fills in are right below it.
 status:
   - "&6PluginGuard status"
   - "&7Plugins being hidden: &f{plugins}"
@@ -58,7 +63,12 @@ status:
   - "&7Plugin commands hidden from TAB: &f{tab}"
   - "&7Server brand players see: &f{brand}"
   - "&7Plugin channels hidden: &f{channels}"
+  - "&7Blocks /bukkit: and /minecraft: commands: &f{block-bukkit}"
+  - "&7Blocks commands with a plugin name in front: &f{block-namespaced}"
+  - "&7Blocks popular plugin commands: &f{block-common}"
+  - "&7Hides the \"no permission\" reply: &f{block-unknown}"
   - "&7Aggressive mode: &f{aggressive}"
+  - "&7Only the commands in allowed-commands: &f{allowed-only}"
   - "&7Probe detection: &f{detection}"
   - "&7Honeypot commands: &f{honeypots}"
   - "&7Commands run on an alert: &f{alert-commands}"
@@ -67,13 +77,39 @@ status:
 status-on: "On"
 status-off: "Off"
 status-real-brand: "the real one"
+# When a setting is on but can't work on this server, for example on Spigot.
+status-not-working: "&cturned on, but not working on this server"
+
+# /pluginguard test <command>. {answer} is one of the test- texts below it, or
+# the name of your hide-mode answer from the setup tour.
+test:
+  - "&6What a player without extra permissions gets for &e/{command}"
+  - "&7Answer: &f{answer}"
+  - "&7Shown in TAB: &f{tab}"
+  - "&7Points: &f{points} &7(staff are warned at {threshold})"
+test-works: "The command works"
+test-hidden: "Unknown command"
+test-missing: "Unknown command, because your server doesn't have it"
+test-not-allowed: "Your server refuses it, because they lack the permission"
+test-usage: "&7Type a command after it, for example &e/pluginguard test essentials:home&7."
+
+# /pluginguard test-discord.
+discord-sent: "&aSent. Look in your Discord channel for the test message."
+discord-failed: "&cThe test message was not sent. {problem}"
+
+# /pluginguard history. It starts empty after every server restart.
+history-title: "&6Latest attempts to find your plugins"
+history-title-player: "&6Latest attempts by &e{player}&6, who has &e{score}&6 of {threshold} points right now"
+history-line: "&8{time} &e{player} &f{tried} &7(+{points})"
+history-none: "&7Nobody has tried to find your plugins since the server started."
+history-none-player: "&7{player} has not tried to find your plugins since the server started."
 
 # ----- The setup tour (/pluginguard setup) -----
 
 setup:
   intro: |-
     &6PluginGuard setup
-    &7A few questions about how PluginGuard hides your server. Each answer works straight away. Click a button, or Skip to keep what you have.
+    &7A few questions about how PluginGuard hides your server. Each answer works straight away, except that players have to rejoin before the server software and plugin channels change for them. Click a button, or Skip to keep what you have.
   complete: |-
     &aThat's everything.
     &7Run /pluginguard setup again any time. Every other setting is in config.yml, with an explanation above each one.
@@ -84,6 +120,7 @@ setup:
   usage: "&7Type &e/pluginguard setup &7to start the tour, or &e/pluginguard setup continue &7to carry on."
   missing-option: "&cPick one of the buttons."
   invalid-step: "&cThat question isn't in the tour. Type /pluginguard setup to start again."
+  not-saved: "&cNothing was changed, because config.yml couldn't be read or saved. The console says what is wrong with it."
   players-only: "&cThe setup tour is clicked through in game. Join the server and type /pluginguard setup."
   # The words on the buttons and next to "Currently:".
   turn-on: "Turn on"
@@ -129,12 +166,13 @@ setup:
       title: "Hide your server software?"
       desc: |-
         Shows "vanilla" (or whatever you set in fake-server-brand) instead of Paper on the F3 screen in game, and to server list websites and scanners that ask your server what it runs.
-        Needs Paper.
+        Players who are online see the change on F3 after they rejoin. Needs Paper.
     hide-plugin-channels:
       title: "Hide plugin channels?"
       desc: |-
         When a player joins, their game is told which channels plugins use to talk to client mods, like "worldedit:cui". Those names give your plugins away.
-        If a client mod stops working, add its channel to allowed-plugin-channels in config.yml. Needs Paper.
+        If a client mod stops working, add its channel to allowed-plugin-channels in config.yml.
+        Works for each player from the next time they join. Needs Paper.
     hide-tab-completion:
       title: "Hide plugin commands from TAB?"
       desc: |-

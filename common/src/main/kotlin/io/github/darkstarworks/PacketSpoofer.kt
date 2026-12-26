@@ -26,6 +26,16 @@ class PacketSpoofer(private val plugin: PluginGuard) {
     @Volatile
     private var installed = false
 
+    // Every player is sent a brand when they join, so the first one shows whether the packets are readable here.
+    @Volatile
+    private var brandSeen = false
+
+    @Volatile
+    private var failed = false
+
+    /** Whether the brand and channels can be hidden in game here. Off Paper that is only known once somebody joined. */
+    val isWorking: Boolean get() = installed && !failed && (brandSeen || Platform.isPaper)
+
     private val hookedServerChannels = ArrayList<Channel>()
 
     // Connections carrying our handler. A handler left behind after this plugin is disabled (or
@@ -61,7 +71,7 @@ class PacketSpoofer(private val plugin: PluginGuard) {
     private val serverChannelHandler = ServerChannelHandler()
 
     fun enable() {
-        // A STARTUP plugin enables before the listener socket is bound; retry until it is.
+        // The server opens its port before it enables plugins; the retries are for one that opens it later.
         tryInstall(attemptsLeft = 20)
     }
 
@@ -138,10 +148,14 @@ class PacketSpoofer(private val plugin: PluginGuard) {
         override fun write(ctx: ChannelHandlerContext, msg: Any, promise: ChannelPromise) {
             val out = try {
                 rewrite(msg) ?: msg
-            } catch (_: Throwable) {
+            } catch (e: Throwable) {
+                if (!failed) {
+                    failed = true
+                    plugin.logger.warning("Can't hide the in-game server brand or plugin channels on this server version ($e).")
+                }
                 msg
             }
-            if (out === DROP) {
+            if (out === ChannelFilter.DROP) {
                 promise.setSuccess()
                 return
             }
@@ -149,7 +163,7 @@ class PacketSpoofer(private val plugin: PluginGuard) {
         }
     }
 
-    /** A replacement packet, [DROP] to send nothing, or null to send [msg] unchanged. */
+    /** A replacement packet, [ChannelFilter.DROP] to send nothing, or null to send [msg] unchanged. */
     private fun rewrite(msg: Any): Any? {
         val cls = msg.javaClass
         if (cls.simpleName != "ClientboundCustomPayloadPacket" || !cls.isRecord) return null
@@ -158,11 +172,17 @@ class PacketSpoofer(private val plugin: PluginGuard) {
         for (comp in components) {
             val payload = comp.accessor.invoke(msg) ?: continue
             val newPayload = when (payload.javaClass.simpleName) {
-                "BrandPayload" -> if (plugin.currentSettings().hideServerBrand) rebuildBrand(payload) else null
-                "DiscardedPayload" -> filterChannels(payload)
+                "BrandPayload" -> {
+                    brandSeen = true
+                    if (plugin.currentSettings().hideServerBrand) rebuildBrand(payload) else null
+                }
+                "DiscardedPayload" -> {
+                    val s = plugin.currentSettings()
+                    if (s.hidePluginChannels) ChannelFilter.filter(payload, s.allowedPluginChannels) else null
+                }
                 else -> null
             } ?: return null
-            if (newPayload === DROP) return DROP
+            if (newPayload === ChannelFilter.DROP) return newPayload
 
             val args = components.map { if (it === comp) newPayload else it.accessor.invoke(msg) }
             val ctor = cls.getDeclaredConstructor(*components.map { it.type }.toTypedArray())
@@ -176,34 +196,5 @@ class PacketSpoofer(private val plugin: PluginGuard) {
         val ctor = payload.javaClass.getDeclaredConstructor(String::class.java)
         ctor.isAccessible = true
         return ctor.newInstance(plugin.currentSettings().fakeServerBrand)
-    }
-
-    /** Strips hidden channels from a register/unregister payload: channel names separated by NUL. */
-    private fun filterChannels(payload: Any): Any? {
-        val s = plugin.currentSettings()
-        if (!s.hidePluginChannels) return null
-        val cls = payload.javaClass
-        if (!cls.isRecord) return null
-        val components = cls.recordComponents
-        val values = components.map { it.accessor.invoke(payload) }
-        val id = values.firstOrNull { it != null && it !is ByteArray }?.toString() ?: return null
-        if (id != "minecraft:register" && id != "minecraft:unregister") return null
-        val dataIndex = values.indexOfFirst { it is ByteArray }
-        if (dataIndex < 0) return null
-
-        val channels = String(values[dataIndex] as ByteArray, Charsets.UTF_8).split('\u0000').filter { it.isNotEmpty() }
-        val kept = channels.filter { it.lowercase() in s.allowedPluginChannels }
-        if (kept.size == channels.size) return null
-        if (kept.isEmpty()) return DROP
-
-        val args = values.toMutableList()
-        args[dataIndex] = kept.joinToString("") { it + "\u0000" }.toByteArray(Charsets.UTF_8)
-        val ctor = cls.getDeclaredConstructor(*components.map { it.type }.toTypedArray())
-        ctor.isAccessible = true
-        return ctor.newInstance(*args.toTypedArray())
-    }
-
-    private companion object {
-        val DROP = Any()
     }
 }

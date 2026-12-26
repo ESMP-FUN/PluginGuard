@@ -30,6 +30,7 @@ Each try adds points:
 | 3 | `/bukkit:...`, `/minecraft:...`, `/essentials:home` style commands, `/icanhasbukkit` |
 | 2 | `/pl`, `/plugins`, `/ver`, `/version`, `/about` |
 | 1 | One of the `common-plugin-commands`, like `/lp` |
+| 1 to 3 | Asking the server for hidden commands through TAB (Paper only) |
 
 Once a player reaches `score-threshold` points within `window-seconds`, staff
 are warned. With the defaults, 5 points within 60 seconds, `/pl` and `/ver`
@@ -38,6 +39,10 @@ command, sets it off.
 
 `/help` and `/?` never count, because ordinary players type them all the time.
 Players with `pluginguard.bypass` are never counted.
+
+The normal game never asks the server for command names through TAB, so those
+points only go to modified games. Players joining with a Minecraft version older
+than 1.13 can get them too: set `count-tab-requests: false` if that happens.
 
 ## Step 3 - Tune it
 
@@ -53,8 +58,15 @@ logging:
   use from `common-plugin-commands`.
 * **Want them sooner?** Lower it. 3 warns on `/pl` plus any other try.
 * `alert-cooldown-seconds` is how long the same player stays quiet after a
-  warning. 300 is 5 minutes.
+  warning. 300 is 5 minutes. Rejoining doesn't reset it.
 
 Run `/pluginguard reload` after a change.
+
+## Step 4 - Look back
+
+`/pluginguard history` lists the latest attempts of everyone, and
+`/pluginguard history <player>` those of one player with their points right now.
+The list starts empty after a server restart. For a permanent record, see
+[Keep a record](guides/act-on-warnings.md).
 
 Next: [Honeypots, Discord and kicks](guides/act-on-warnings.md).

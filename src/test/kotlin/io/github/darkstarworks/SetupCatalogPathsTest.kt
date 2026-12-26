@@ -35,12 +35,9 @@ class SetupCatalogPathsTest {
     }
 
     @Test
-    fun `settings that ship off come first`() {
-        val toggles = SetupCatalog.steps.filterIsInstance<SetupStep.Toggle>()
-        val firstOn = SetupCatalog.steps.indexOfFirst { it is SetupStep.Toggle && it.default }
-        val lastOff = SetupCatalog.steps.indexOfLast { it is SetupStep.Toggle && !it.default }
-        assertTrue(toggles.any { !it.default }, "no setting that ships off is in the tour")
-        assertTrue(lastOff < firstOn, "a setting that ships off comes after one that ships on")
+    fun `the tour opens with the plugins answer and ends with aggressive mode`() {
+        assertEquals("hide-mode", SetupCatalog.steps.first().id)
+        assertEquals("aggressive-mode", SetupCatalog.steps.last().id)
     }
 
     @Test
@@ -55,7 +52,7 @@ class SetupCatalogPathsTest {
         }
         listOf(
             "intro", "complete", "reminder", "reminder-resume", "usage", "missing-option", "invalid-step",
-            "players-only", "paused", "stopped", "turn-on", "turn-off", "back", "skip", "pause", "stop", "done",
+            "players-only", "not-saved", "paused", "stopped", "turn-on", "turn-off", "back", "skip", "pause", "stop", "done",
             "currently", "title",
         ).forEach { assertTrue(messages.isString("setup.$it"), "messages.yml has no setup.$it") }
     }

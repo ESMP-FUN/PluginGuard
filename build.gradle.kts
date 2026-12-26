@@ -50,7 +50,7 @@ val paperApi = mapOf(
 
 val pluginPulse = "com.github.ESMP-FUN.PluginPulse:pluginpulse-core:v0.13.0"
 // The server ships Netty (4.1 on 1.21.x, 4.2 on 26.x); only API common to both is used.
-val netty = listOf("io.netty:netty-transport:4.1.101.Final", "io.netty:netty-common:4.1.101.Final")
+val netty = listOf("io.netty:netty-transport:4.1.101.Final", "io.netty:netty-buffer:4.1.101.Final", "io.netty:netty-common:4.1.101.Final")
 
 allprojects {
     repositories {
@@ -111,6 +111,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation(kotlin("test"))
     testImplementation("io.papermc.paper:paper-api:$paper121")
+    netty.forEach { testImplementation(it) }
 }
 
 tasks.test { useJUnitPlatform() }
@@ -142,6 +143,8 @@ tasks.shadowJar {
     from("SOURCE-AVAILABLE.txt")
     // So it can't clash with another plugin's copy of PluginPulse.
     relocate("io.github.darkstarworks.pluginpulse", "io.github.darkstarworks.pluginguard.pluginpulse")
+    // Shrunk below, so another plugin that looks for Kotlin must never find this copy.
+    relocate("kotlin", "io.github.darkstarworks.pluginguard.kotlin")
     exclude("META-INF/maven/**", "META-INF/versions/**", "module-info.class", "META-INF/*.kotlin_module")
 }
 
@@ -171,7 +174,7 @@ runPaper {
 tasks.runServer {
     dependsOn(proguardJar)
     // ./gradlew runServer -PrunMc=1.21.1 boots the same jar on another version.
-    val mc = (findProperty("runMc") as String?) ?: "26.3"
+    val mc = (findProperty("runMc") as String?) ?: "26.4.1"
     minecraftVersion(mc)
     // 1.21 servers run on Java 21, 26.x on Java 25.
     javaLauncher.set(javaToolchains.launcherFor {
