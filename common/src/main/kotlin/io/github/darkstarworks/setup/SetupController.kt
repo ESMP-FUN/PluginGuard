@@ -21,6 +21,9 @@ class SetupController(
     fun stepAt(index: Int): SetupStep? = SetupCatalog.stepAt(index)
     fun currentIndex(uuid: UUID): Int = progress[uuid] ?: 0
 
+    /** Whether this admin is still at [index], so a second click in the same window does nothing. */
+    fun isAt(uuid: UUID, index: Int): Boolean = progress[uuid] == index
+
     fun jumpTo(uuid: UUID, index: Int) { progress[uuid] = index.coerceIn(0, SetupCatalog.count - 1) }
 
     /** Begin (or restart) at the first step; ends the first-time reminders. */

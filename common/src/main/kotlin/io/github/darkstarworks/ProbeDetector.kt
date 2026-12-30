@@ -49,27 +49,27 @@ class ProbeDetector(private val plugin: PluginGuard) {
     fun record(player: Player, category: Category, label: String, once: Boolean = false) {
         val s = plugin.currentSettings()
         val now = System.currentTimeMillis()
-        if (once && (!s.detectionEnabled || scores.counted(player.uniqueId, label, now, s.detectionWindowSeconds * 1000L))) return
-        history.add(player.uniqueId, player.name, label, category.weight, now)
-
-        if (s.logIndividualProbes) {
-            plugin.logger.info("${player.name} tried $label (${category.weight} points)")
-        }
-
-        if (s.logToFile) {
-            val line = "${timestampFormatter.format(Instant.now())} ${player.name} ${player.uniqueId} [${category.name.lowercase()}] $label"
-            Platform.runAsync(plugin) { appendToFile(line, s.logMaxSizeBytes) }
-        }
-
-        if (!s.detectionEnabled) return
-
-        val alert = scores.add(
-            player.uniqueId, label, category.weight, now,
+        val shown = CommandRules.shownLabel(label)
+        if (once && !s.detectionEnabled) return
+        val added = if (!s.detectionEnabled) null else scores.add(
+            player.uniqueId, shown, category.weight, now,
             threshold = s.detectionScoreThreshold,
             windowMs = s.detectionWindowSeconds * 1000L,
             cooldownMs = s.detectionAlertCooldownSeconds * 1000L,
-        )
-        if (alert != null) dispatchAlert(player, alert.score, alert.ageSeconds, alert.labels, s)
+            once = once,
+        ) ?: return
+        history.add(player.uniqueId, player.name, shown, category.weight, now)
+
+        if (s.logIndividualProbes) {
+            plugin.logger.info("${player.name} tried $shown (${category.weight} points)")
+        }
+
+        if (s.logToFile) {
+            val line = "${timestampFormatter.format(Instant.now())} ${player.name} ${player.uniqueId} [${category.name.lowercase()}] $shown"
+            Platform.runAsync(plugin) { appendToFile(line, s.logMaxSizeBytes) }
+        }
+
+        added?.alert?.let { dispatchAlert(player, it.score, it.ageSeconds, it.labels, s) }
     }
 
     private fun dispatchAlert(player: Player, score: Int, ageSec: Int, labels: List<String>, s: PluginGuard.Settings) {

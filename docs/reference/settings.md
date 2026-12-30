@@ -27,7 +27,7 @@ change.
 | `redirect-bukkit-commands` | `false` | `/bukkit:plugins` and `/minecraft:help` answer with `hide-mode` instead of "Unknown command" |
 | `hide-tab-completion` | `true` | Takes hidden commands out of TAB, and blocks suggestions after them |
 | `block-unknown-commands` | `true` | Answers "Unknown command" instead of "no permission" |
-| `common-plugin-commands` | 19 commands | Popular plugin commands players try, like `/lp` and `/we` |
+| `common-plugin-commands` | 19 commands | Popular plugin commands players try, like `/lp` and `/we`. Their other names count too, like `/perms` |
 | `block-common-plugin-commands` | `true` | Blocks the list above |
 | `allowed-commands-only` | `false` | Players can only use the commands in `allowed-commands` |
 | `allowed-commands` | `msg`, `me`, `trigger` | The commands players may use while that is on |
@@ -47,7 +47,7 @@ change.
 | `allowed-plugin-channels` | empty | Channels client mods need, like `worldedit:cui` |
 
 The plugin list in the query answer (`enable-query` in `server.properties`) is
-always emptied.
+always emptied. Paper only.
 
 </details>
 
@@ -68,6 +68,17 @@ always emptied.
 | `detection.notify-permission` | `pluginguard.alerts` | Who gets warnings in chat |
 | `detection.alert-commands` | empty | Console commands to run on a warning. `%player%`, `%uuid%`, `%score%` |
 | `detection.discord-webhook` | empty | Discord webhook URL for warnings |
+
+</details>
+
+<details>
+
+<summary>Honeypots</summary>
+
+Not part of `logging:`. This one stands on its own in the file.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
 | `honeypot-commands` | `opme`, `forceop`, `getop`, `plugindump` | Made-up commands that warn on the first try |
 
 </details>

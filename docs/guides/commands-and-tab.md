@@ -25,6 +25,9 @@ and sends its own text.
 Remove them from `common-plugin-commands` in `config.yml`, then run
 `/pluginguard reload`.
 
+A command's other names are blocked with it: `luckperms` in the list also blocks
+`/perms`. To allow `/perms`, remove `luckperms`.
+
 ## Step 3 - Want it stricter?
 
 **Allow only the commands you list.** Everything else answers "Unknown command",

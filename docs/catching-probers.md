@@ -17,7 +17,7 @@ The player only saw "Unknown command".
 | 3 | `/bukkit:...`, `/minecraft:...`, `/essentials:home` and the like, `/icanhasbukkit` |
 | 2 | `/pl`, `/plugins`, `/ver`, `/version`, `/about` |
 | 1 | A popular plugin command, like `/lp` |
-| 1 to 3 | Asking for hidden commands through TAB (Paper only) |
+| 1 to 5 | Asking for hidden commands through TAB (Paper only) |
 
 5 points within 60 seconds is a warning: `/pl`, `/ver` and `/about`, or one
 honeypot. Plain `/help` never counts, and neither do players with

@@ -44,7 +44,8 @@ class ServerCommands(private val own: Plugin) {
     /** Whether the server itself lets somebody with these permissions use [command]. */
     fun permitted(command: Command, has: (String) -> Boolean): Boolean {
         val permission = command.permission
-        return permission.isNullOrBlank() || permission.split(';').any(has)
+        if (!permission.isNullOrBlank()) return permission.split(';').any(has)
+        return !Platform.isPaper || !command.javaClass.simpleName.endsWith("VanillaCommandWrapper") || PaperRequirement.allows(command, has)
     }
 
     private fun pluginOf(command: Command): Plugin? =

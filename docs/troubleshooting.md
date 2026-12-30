@@ -16,6 +16,15 @@ Run `/pluginguard reload` afterwards.
 
 <details>
 
+<summary>/pluginguard reload says there is a mistake in a file</summary>
+
+Your old settings stay on until it is fixed. The console names the line. Often it
+is a missing quote or a wrong number of spaces.
+
+</details>
+
+<details>
+
 <summary>A client mod stopped working</summary>
 
 Add its channel to `allowed-plugin-channels`, like `worldedit:cui`, reload, then

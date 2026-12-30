@@ -9,10 +9,12 @@ import io.netty.channel.ChannelInboundHandlerAdapter
 import io.netty.channel.ChannelInitializer
 import io.netty.channel.ChannelPromise
 import org.bukkit.Bukkit
+import org.bukkit.entity.Player
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Rewrites the `minecraft:brand` and `minecraft:register` payloads before they reach the client.
+ * Rewrites the `minecraft:brand` and `minecraft:register` payloads before they reach the client, and on
+ * Spigot the command names in TAB answers.
  *
  * The brand goes out in the configuration phase, before PlayerJoinEvent, so the handler is added to every
  * connection from the server channel. Server types are found by reflection; any failure sends the
@@ -33,6 +35,9 @@ class PacketSpoofer(private val plugin: PluginGuard) {
     @Volatile
     private var failed = false
 
+    @Volatile
+    private var namesFailed = false
+
     /** Whether the brand and channels can be hidden in game here. Off Paper that is only known once somebody joined. */
     val isWorking: Boolean get() = installed && !failed && (brandSeen || Platform.isPaper)
 
@@ -52,6 +57,8 @@ class PacketSpoofer(private val plugin: PluginGuard) {
                         pipeline.addBefore("packet_handler", handlerName, PayloadHandler())
                         hookedChildren.add(ch)
                         ch.closeFuture().addListener { hookedChildren.remove(ch) }
+                        // disable() may have gone through the list just before this one was on it.
+                        if (!installed) pipeline.remove(handlerName)
                     }
                 } catch (_: Throwable) {
                     // Closed mid-handshake.
@@ -97,9 +104,11 @@ class PacketSpoofer(private val plugin: PluginGuard) {
         for (future in channels) {
             val serverChannel = future.channel() ?: continue
             serverChannel.eventLoop().execute {
-                if (serverChannel.pipeline().get(serverHandlerName) == null) {
-                    serverChannel.pipeline().addFirst(serverHandlerName, serverChannelHandler)
-                    synchronized(hookedServerChannels) { hookedServerChannels.add(serverChannel) }
+                synchronized(hookedServerChannels) {
+                    if (installed && serverChannel.pipeline().get(serverHandlerName) == null) {
+                        serverChannel.pipeline().addFirst(serverHandlerName, serverChannelHandler)
+                        hookedServerChannels.add(serverChannel)
+                    }
                 }
             }
         }
@@ -147,7 +156,7 @@ class PacketSpoofer(private val plugin: PluginGuard) {
     private inner class PayloadHandler : ChannelDuplexHandler() {
         override fun write(ctx: ChannelHandlerContext, msg: Any, promise: ChannelPromise) {
             val out = try {
-                rewrite(msg) ?: msg
+                if (msg.javaClass.simpleName == SuggestionFilter.PACKET) filterNames(ctx, msg) else rewrite(msg) ?: msg
             } catch (e: Throwable) {
                 if (!failed) {
                     failed = true
@@ -160,6 +169,23 @@ class PacketSpoofer(private val plugin: PluginGuard) {
                 return
             }
             super.write(ctx, out, promise)
+        }
+    }
+
+    /** Paper does this in PaperListener.onSendSuggestions. */
+    private fun filterNames(ctx: ChannelHandlerContext, msg: Any): Any {
+        if (Platform.isPaper) return msg
+        return try {
+            val connection = ctx.pipeline().get("packet_handler")
+            val listener = connection.javaClass.getMethod("getPacketListener").invoke(connection)
+            val player = listener.javaClass.getMethod("getCraftPlayer").invoke(listener) as Player
+            SuggestionFilter.filter(msg) { plugin.hidesFromTab(player, it) } ?: msg
+        } catch (e: Exception) {
+            if (!namesFailed) {
+                namesFailed = true
+                plugin.logger.warning("Can't hide command names from modified games that ask for them on this server version ($e).")
+            }
+            msg
         }
     }
 

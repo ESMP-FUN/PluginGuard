@@ -1,12 +1,12 @@
 package io.github.darkstarworks
 
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class ProbeScoresTest {
 
@@ -14,7 +14,7 @@ class ProbeScoresTest {
     private val player = UUID.randomUUID()
 
     private fun add(weight: Int, now: Long) =
-        scores.add(player, "/pl", weight, now, threshold = 5, windowMs = 60_000, cooldownMs = 300_000)
+        scores.add(player, "/pl", weight, now, threshold = 5, windowMs = 60_000, cooldownMs = 300_000)?.alert
 
     // What happens each time somebody leaves.
     private fun leave(now: Long) = scores.prune(now, windowMs = 60_000, cooldownMs = 300_000)
@@ -52,13 +52,20 @@ class ProbeScoresTest {
     }
 
     @Test
-    fun `current points and labels run out with the window`() {
+    fun `current points run out with the window`() {
         add(4, 1_000)
         assertEquals(4, scores.score(player, 2_000, 60_000))
-        assertTrue(scores.counted(player, "/pl", 2_000, 60_000))
-        assertFalse(scores.counted(player, "/ver", 2_000, 60_000))
         assertEquals(0, scores.score(player, 62_000, 60_000))
-        assertFalse(scores.counted(player, "/pl", 62_000, 60_000))
         assertEquals(0, scores.score(UUID.randomUUID(), 2_000, 60_000))
+    }
+
+    @Test
+    fun `a label that counts once does so even when asked from many threads`() {
+        fun once(now: Long) = scores.add(player, "TAB /", 1, now, threshold = 5, windowMs = 60_000, cooldownMs = 300_000, once = true)
+        val counted = AtomicInteger()
+        List(8) { thread { repeat(200) { if (once(1_000) != null) counted.incrementAndGet() } } }.forEach { it.join() }
+        assertEquals(1, counted.get())
+        assertEquals(1, scores.score(player, 1_000, 60_000))
+        assertNotNull(once(62_000))
     }
 }

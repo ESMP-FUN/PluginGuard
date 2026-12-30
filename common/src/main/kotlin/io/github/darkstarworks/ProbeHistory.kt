@@ -33,8 +33,9 @@ class ProbeHistory(private val maxPlayers: Int = 100, private val maxPerPlayer: 
     fun of(uuid: UUID, count: Int): List<Entry> =
         people.entries.firstOrNull { it.key == uuid }?.value?.entries?.toList()?.takeLast(count).orEmpty()
 
+    /** The player seen last under this name. */
     @Synchronized
-    fun find(player: String): UUID? = people.entries.firstOrNull { it.value.name.equals(player, ignoreCase = true) }?.key
+    fun find(player: String): UUID? = people.entries.lastOrNull { it.value.name.equals(player, ignoreCase = true) }?.key
 
     @Synchronized
     fun names(): List<String> = people.values.map { it.name }

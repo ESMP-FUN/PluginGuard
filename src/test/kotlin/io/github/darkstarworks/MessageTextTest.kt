@@ -13,6 +13,11 @@ class MessageTextTest {
     }
 
     @Test
+    fun `a placeholder somebody typed stays as they typed it`() {
+        assertEquals("/{points}:x (+3) {other}", MessageText.fill("{tried} (+{points}) {other}", listOf("tried" to "/{points}:x", "points" to 3)))
+    }
+
+    @Test
     fun `only the plugin's own words bring colours along`() {
         val word = MessageText.Colored(MessageText.color("&aOn"))
         assertEquals("§7TAB: §aOn", MessageText.fill("&7TAB: {tab}", listOf("tab" to word)))

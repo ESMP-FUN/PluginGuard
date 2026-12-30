@@ -23,6 +23,7 @@ class CommandRulesTest {
         detectionWindowSeconds = 60, detectionAlertCooldownSeconds = 300,
         notifyPermission = "pluginguard.alerts", alertCommands = emptyList(), discordWebhook = "", setupReminder = true,
         allowedCommandsOnly = false, allowedCommands = emptySet(), countTabRequests = true,
+        unlistedCommands = emptySet(),
     )
 
     private fun facts(
@@ -59,6 +60,38 @@ class CommandRulesTest {
     }
 
     @Test
+    fun `aggressive mode hides PluginGuard's own command while the no permission reply is shown`() {
+        val s = settings.copy(aggressiveMode = true, blockUnknownCommands = false)
+        assertEquals(UNKNOWN, answer("pg", s, facts(own = true, allowed = false)))
+        assertEquals(ALLOW, answer("pg", s, facts(own = true)))
+    }
+
+    @Test
+    fun `other names of a listed command are hidden with it`() {
+        val s = settings.copy(commonPluginCommands = setOf("luckperms"), protectedCommands = setOf("claimadmin", "help"))
+        val perms = CommandRules.decide("perms", s) { facts(mainName = "luckperms") }
+        assertEquals(UNKNOWN, perms.answer)
+        assertEquals(ProbeDetector.Category.LOW, perms.category)
+        assertEquals(HIDE_MODE, answer("ca", s, facts(mainName = "claimadmin")))
+        assertNull(CommandRules.decide("ehelp", s) { facts(mainName = "help") }.category)
+        assertEquals(ALLOW, answer("perms", s.copy(blockCommonPluginCommands = false), facts(mainName = "luckperms")))
+    }
+
+    @Test
+    fun `a name the owner took out of the list keeps working`() {
+        val s = settings.copy(commonPluginCommands = setOf("luckperms"), unlistedCommands = setOf("lp"))
+        assertEquals(ALLOW, answer("lp", s, facts(mainName = "luckperms")))
+        assertEquals(UNKNOWN, answer("perms", s, facts(mainName = "luckperms")))
+    }
+
+    @Test
+    fun `long and invisible text is cut from what staff see`() {
+        assertEquals("/lp", CommandRules.shownLabel("/lp"))
+        assertEquals("a".repeat(64) + "...", CommandRules.shownLabel("a".repeat(30_000) + ":1"))
+        assertEquals("/a?b?c", CommandRules.shownLabel("/a\u001bb\u202ec"))
+    }
+
+    @Test
     fun `aggressive mode needs the use permission for plugin commands only`() {
         val s = settings.copy(aggressiveMode = true)
         assertEquals(UNKNOWN, answer("home", s, facts()))
@@ -74,6 +107,9 @@ class CommandRulesTest {
         assertTrue(CommandRules.worksUnseen("minecraft:trigger", settings))
         assertEquals(UNKNOWN, answer("minecraft:me", settings))
         assertEquals(UNKNOWN, answer("minecraft:trigger", settings.copy(allowedCommandsOnly = true)))
+        for (name in listOf("trigger", "minecraft:trigger")) {
+            assertEquals(ALLOW, answer("minecraft:trigger", settings.copy(allowedCommandsOnly = true, allowedCommands = setOf(name))))
+        }
     }
 
     @Test

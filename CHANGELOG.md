@@ -7,6 +7,16 @@ The format follows [Common Changelog](https://common-changelog.org/) (with an Un
 
 ### Changed
 - Shorten the explanations in `config.yml` on new installs.
+- Block the other names of listed commands too, such as `/perms` for `luckperms`. Names you removed from the list keep working.
+- Keep your current settings when `/pluginguard reload` finds a mistake in `config.yml` or `messages.yml`, and say which file.
+- Give TAB requests for hidden commands the same points as typing them.
+
+### Fixed
+- Hide command names from modified games that ask for them on Spigot 26 and newer.
+- Shorten very long commands in warnings and logs, so they can't flood staff chat or stop Discord warnings.
+- Show the right answers in `/pluginguard test` for newer Paper commands, and for TAB when `hide-tab-completion` is off.
+- Stop a double click in the setup tour from skipping a question, and report wrong setup options.
+- Show words in curly brackets the way a player typed them in warnings and history.
 
 ## [1.6.0] - 2026-12-26
 

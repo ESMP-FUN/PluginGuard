@@ -13,9 +13,15 @@ object MessageText {
 
     fun color(text: String): String = ChatColor.translateAlternateColorCodes('&', text)
 
-    /** Colours go in before the values, so an "&" somebody typed stays a plain "&". */
+    /** Colours go in before the values, so an "&" somebody typed stays a plain "&", and a {word} they typed is not filled in. */
     fun fill(line: String, vars: List<Pair<String, Any>>): String =
-        vars.fold(color(line)) { text, (name, value) ->
-            text.replace("{$name}", if (value is Colored) value.text else value.toString().replace("§", ""))
+        PLACEHOLDER.replace(color(line)) { match ->
+            when (val value = vars.firstOrNull { it.first == match.groupValues[1] }?.second) {
+                null -> match.value
+                is Colored -> value.text
+                else -> value.toString().replace("§", "")
+            }
         }
+
+    private val PLACEHOLDER = Regex("\\{([a-z-]+)}")
 }

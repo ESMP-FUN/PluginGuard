@@ -43,7 +43,9 @@ class SetupTourDialog(
             player,
             Component.text("${word("title")} (${index + 1}/${controller.stepCount})", NamedTextColor.AQUA),
             body,
-            actions(player, step, index),
+            actions(player, step, index).map { a ->
+                Action(a.label) { if (controller.isAt(player.uniqueId, index)) a.handler() }
+            },
         )
     }
 

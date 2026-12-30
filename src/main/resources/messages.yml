@@ -43,6 +43,7 @@ alert: "&6[PluginGuard] &e{player}&7 looks like they are searching for your plug
 
 no-permission: "&cYou don't have permission to use this command."
 reloaded: "&aPluginGuard reloaded its settings and messages."
+reload-failed: "&cNothing was reloaded, because there is a mistake in {file}. The console says where."
 unknown-subcommand: "&cThere is no such option. Type /pluginguard to see them all."
 
 help:

@@ -65,19 +65,17 @@ class SetupCommand(
 
     private fun applyToggle(player: Player, args: List<String>, enabled: Boolean) {
         val index = indexArg(player, args) ?: return
-        val toggle = controller.stepAt(index) as? SetupStep.Toggle
-        if (toggle != null && !controller.applyToggle(toggle.configPath, enabled)) return messages.send(player, "setup.not-saved")
+        val toggle = controller.stepAt(index) as? SetupStep.Toggle ?: return messages.send(player, "setup.missing-option")
+        if (!controller.applyToggle(toggle.configPath, enabled)) return messages.send(player, "setup.not-saved")
         renderNext(player, index)
     }
 
     private fun applyChoice(player: Player, args: List<String>) {
         val index = indexArg(player, args) ?: return
         val optionId = args.getOrNull(2) ?: return messages.send(player, "setup.missing-option")
-        val choice = controller.stepAt(index) as? SetupStep.Choice
-        val opt = choice?.options?.firstOrNull { it.optionId == optionId }
-        if (choice != null && opt != null && !controller.applyChoice(choice.configPath, opt.value)) {
-            return messages.send(player, "setup.not-saved")
-        }
+        val step = controller.stepAt(index) as? SetupStep.Choice
+        val option = step?.options?.firstOrNull { it.optionId == optionId } ?: return messages.send(player, "setup.missing-option")
+        if (!controller.applyChoice(step.configPath, option.value)) return messages.send(player, "setup.not-saved")
         renderNext(player, index)
     }
 

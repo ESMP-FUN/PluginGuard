@@ -23,6 +23,14 @@ class ProbeHistoryTest {
     }
 
     @Test
+    fun `a name two players had finds the one seen last`() {
+        val history = ProbeHistory()
+        history.add(steve, "Steve", "/pl", 2, 1)
+        history.add(alex, "Steve", "/lp", 1, 2)
+        assertEquals(alex, history.find("Steve"))
+    }
+
+    @Test
     fun `old attempts and inactive players make room for new ones`() {
         val history = ProbeHistory(maxPlayers = 2, maxPerPlayer = 2)
         val third = UUID.randomUUID()

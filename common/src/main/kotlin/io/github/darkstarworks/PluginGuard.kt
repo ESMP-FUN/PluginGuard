@@ -6,6 +6,7 @@ import io.github.darkstarworks.setup.SetupReminderService
 import io.github.darkstarworks.setup.SetupState
 import org.bukkit.command.Command
 import org.bukkit.command.CommandSender
+import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -16,6 +17,7 @@ import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.server.ServerLoadEvent
 import org.bukkit.event.server.TabCompleteEvent
 import org.bukkit.plugin.java.JavaPlugin
+import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -55,6 +57,8 @@ class PluginGuard : JavaPlugin(), Listener {
         val allowedCommandsOnly: Boolean,
         val allowedCommands: Set<String>,
         val countTabRequests: Boolean,
+        /** Names the owner took out of the shipped command lists. */
+        val unlistedCommands: Set<String>,
     )
 
     @Volatile
@@ -140,6 +144,9 @@ class PluginGuard : JavaPlugin(), Listener {
     private fun loadSettings(): Settings {
         reloadConfig()
         val hideMode = config.getString("hide-mode", "unknown-command")!!.lowercase()
+        val protectedCommands = CommandRules.cleanNames(config.getStringList("protected-commands"))
+        val commonPluginCommands = CommandRules.cleanNames(config.getStringList("common-plugin-commands"))
+        val shipped = listOf("protected-commands", "common-plugin-commands").flatMap { config.defaults?.getStringList(it).orEmpty() }
         val webhook = config.getString("logging.detection.discord-webhook", "")!!.trim()
         return Settings(
             hideMode = if (hideMode in HIDE_MODES) hideMode else {
@@ -148,8 +155,8 @@ class PluginGuard : JavaPlugin(), Listener {
             },
             fakePlugins = config.getStringList("fake-plugins"),
             bypassPermission = config.getString("bypass-permission", "pluginguard.bypass")!!,
-            protectedCommands = CommandRules.cleanNames(config.getStringList("protected-commands")),
-            commonPluginCommands = CommandRules.cleanNames(config.getStringList("common-plugin-commands")),
+            protectedCommands = protectedCommands,
+            commonPluginCommands = commonPluginCommands,
             honeypotCommands = CommandRules.cleanNames(config.getStringList("honeypot-commands")),
             fakeServerBrand = config.getString("fake-server-brand", "vanilla")!!,
             blockBukkitCommands = config.getBoolean("block-bukkit-commands", true),
@@ -179,6 +186,7 @@ class PluginGuard : JavaPlugin(), Listener {
             allowedCommandsOnly = config.getBoolean("allowed-commands-only", false),
             allowedCommands = CommandRules.cleanNames(config.getStringList("allowed-commands")),
             countTabRequests = config.getBoolean("logging.detection.count-tab-requests", true),
+            unlistedCommands = CommandRules.cleanNames(shipped) - protectedCommands - commonPluginCommands,
         )
     }
 
@@ -206,7 +214,8 @@ class PluginGuard : JavaPlugin(), Listener {
     private fun decide(player: Player, label: String, s: Settings) =
         CommandRules.decide(label, s) { commands.facts(label, player::hasPermission) }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    // Late, so names other plugins add are filtered too.
+    @EventHandler(priority = EventPriority.HIGHEST)
     fun onCommandSend(event: PlayerCommandSendEvent) {
         val s = settings
         if (!s.hideTabCompletion) return
@@ -226,8 +235,9 @@ class PluginGuard : JavaPlugin(), Listener {
 
     fun hidesSuggestionsFor(sender: CommandSender, buffer: String): Boolean {
         val label = hiddenArgumentsOf(sender, buffer) ?: return false
-        if (Platform.isPaper && settings.countTabRequests && decide(sender as Player, label, settings).category != null) {
-            detector.record(sender, ProbeDetector.Category.MEDIUM, "TAB /$label", once = true)
+        if (Platform.isPaper && settings.countTabRequests) {
+            val category = decide(sender as Player, label, settings).category
+            if (category != null) detector.record(sender, category, "TAB /$label", once = true)
         }
         return true
     }
@@ -236,7 +246,7 @@ class PluginGuard : JavaPlugin(), Listener {
     private fun hiddenArgumentsOf(sender: CommandSender, buffer: String): String? {
         if (sender !is Player) return null
         val label = CommandRules.baseCommandOf(buffer) ?: return null
-        // Completing the command name itself is filtered in PaperListener.onSendSuggestions.
+        // Completing the command name itself is filtered in PaperListener.onSendSuggestions, or in PacketSpoofer on Spigot.
         if (buffer.removePrefix("/").trimStart().none { it.isWhitespace() }) return null
         return label.takeIf { hidesFromTab(sender, it) }
     }
@@ -313,6 +323,11 @@ class PluginGuard : JavaPlugin(), Listener {
         when (args.firstOrNull()?.lowercase()) {
             null -> messages.send(sender, "help")
             "reload" -> {
+                val broken = brokenFile()
+                if (broken != null) {
+                    messages.send(sender, "reload-failed", "file" to broken)
+                    return true
+                }
                 applySettings()
                 messages.reload()
                 warnAboutRealHoneypots()
@@ -361,6 +376,19 @@ class PluginGuard : JavaPlugin(), Listener {
         return true
     }
 
+    /** The first settings file that can't be read, or null. Bukkit would use the shipped settings in its place. */
+    private fun brokenFile(): String? = listOf("config.yml", "messages.yml").firstOrNull { name ->
+        val file = File(dataFolder, name)
+        if (!file.exists()) return@firstOrNull false
+        try {
+            YamlConfiguration().load(file)
+            false
+        } catch (e: Exception) {
+            logger.warning("$name can't be read, so nothing was reloaded: ${e.message}")
+            true
+        }
+    }
+
     /** What a player without any extra permissions gets for [typed]. */
     private fun showTest(sender: CommandSender, typed: String) {
         val label = CommandRules.baseCommandOf(typed) ?: return messages.send(sender, "test-usage")
@@ -368,7 +396,9 @@ class PluginGuard : JavaPlugin(), Listener {
         val has = { node: String -> server.pluginManager.getPermission(node)?.default?.getValue(false) ?: false }
         val verdict = CommandRules.decide(label, s) { commands.facts(label, has) }
         val command = commands.find(label)
-        val works = verdict.answer == CommandRules.Answer.ALLOW && command != null && commands.permitted(command, has)
+        val usable = command != null && commands.permitted(command, has)
+        val works = usable && verdict.answer == CommandRules.Answer.ALLOW
+        val inTab = if (s.hideTabCompletion) works && !CommandRules.worksUnseen(label, s) else usable
         val clean = CommandRules.stripVanillaNamespace(label)
         val answer = when {
             works -> "test-works"
@@ -382,7 +412,7 @@ class PluginGuard : JavaPlugin(), Listener {
             sender, "test",
             "command" to label,
             "answer" to MessageText.Colored(messages.colored(answer) ?: answer),
-            "tab" to MessageText.Colored(messages.word(works && !(s.hideTabCompletion && CommandRules.worksUnseen(label, s)))),
+            "tab" to MessageText.Colored(messages.word(inTab)),
             "points" to if (s.detectionEnabled) verdict.category?.weight ?: 0 else 0,
             "threshold" to s.detectionScoreThreshold,
         )

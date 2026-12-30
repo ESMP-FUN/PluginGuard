@@ -27,6 +27,12 @@ object CommandRules {
     fun givesHideModeAnswer(label: String, s: PluginGuard.Settings): Boolean =
         label == stripVanillaNamespace(label) || !s.blockBukkitCommands || s.redirectBukkitCommands
 
+    /** [label] as it goes into chat, logs and Discord: a modified game can send thousands of characters, or invisible ones. */
+    fun shownLabel(label: String): String {
+        val clean = label.take(MAX_SHOWN).map { if (it.category in UNPRINTABLE) '?' else it }.joinToString("")
+        return if (label.length > MAX_SHOWN) "$clean..." else clean
+    }
+
     /** The points for typing a protected command, or null if it is no probe. */
     fun protectedCategory(label: String): ProbeDetector.Category? = when {
         label != stripVanillaNamespace(label) || label == "icanhasbukkit" -> ProbeDetector.Category.HIGH
@@ -64,7 +70,7 @@ object CommandRules {
         }
         if (label == CHAT_BUTTONS) return Verdict(Answer.ALLOW)
         if (label == TRIGGER) {
-            return Verdict(if (s.allowedCommandsOnly && clean !in s.allowedCommands) Answer.UNKNOWN else Answer.ALLOW)
+            return Verdict(if (s.allowedCommandsOnly && clean !in s.allowedCommands && label !in s.allowedCommands) Answer.UNKNOWN else Answer.ALLOW)
         }
         // The namespace of /essentials:home is the plugin's name, so it confirms the plugin
         // even when the bare alias is hidden.
@@ -73,8 +79,11 @@ object CommandRules {
         }
 
         val command = facts()
+        // Another name of a listed command gives away just as much. A name the owner took out of the shipped list stays usable.
+        val listedAs = command?.mainName?.takeIf { label.substringAfterLast(':') !in s.unlistedCommands }
+        if (listedAs in s.protectedCommands) return Verdict(Answer.HIDE_MODE, protectedCategory(listedAs!!))
         val listed = s.allowedCommandsOnly && (label in s.allowedCommands || command?.mainName in s.allowedCommands)
-        if (!listed && s.blockCommonPluginCommands && label in s.commonPluginCommands) {
+        if (!listed && s.blockCommonPluginCommands && (label in s.commonPluginCommands || listedAs in s.commonPluginCommands)) {
             return Verdict(Answer.UNKNOWN, ProbeDetector.Category.LOW)
         }
         // From here on it's no probe: ordinary players run into these all the time.
@@ -82,7 +91,7 @@ object CommandRules {
             command == null -> !s.allowedCommandsOnly
             // A plugin's own "no permission" reply confirms it exists.
             s.blockUnknownCommands && !command.allowed -> false
-            command.own -> command.allowed || !s.allowedCommandsOnly
+            command.own && command.allowed -> true
             s.allowedCommandsOnly -> listed
             s.aggressiveMode && command.fromPlugin -> command.hasUsePermission
             else -> true
@@ -106,6 +115,11 @@ object CommandRules {
         ':' in typed -> ProbeDetector.Category.HIGH to "TAB /${typed.substringBefore(':')}:"
         else -> ProbeDetector.Category.LOW to "TAB /${typed.first()}"
     }
+
+    private const val MAX_SHOWN = 64
+    private val UNPRINTABLE = setOf(
+        CharCategory.CONTROL, CharCategory.FORMAT, CharCategory.LINE_SEPARATOR, CharCategory.PARAGRAPH_SEPARATOR,
+    )
 
     private val GAME_ALIASES = mapOf("tell" to "msg", "w" to "msg", "tm" to "teammsg", "xp" to "experience", "tp" to "teleport")
 

@@ -21,6 +21,7 @@ not in the file.
 | `alert` | Staff warning | `{player}`, `{score}`, `{seconds}`, `{tried}` |
 | `no-permission` | `/pluginguard` without permission | |
 | `reloaded` | After `/pluginguard reload` | |
+| `reload-failed` | `/pluginguard reload` with a mistake in a file | `{file}` |
 | `unknown-subcommand` | `/pluginguard` with a wrong option | |
 | `help` | `/pluginguard` on its own | |
 | `status` | `/pluginguard status` | see the file |
